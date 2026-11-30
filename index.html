@@ -6,31 +6,39 @@
   <title>غرفة صوتية - 8 مقاعد</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f1219; color: #f3f4f6; padding-bottom: 72px; }
-    header { background: #181d29; padding: 14px 16px; border-bottom: 1px solid #262e40; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
-    .sync-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #93c5fd; }
+    body { margin: 0; background: #0f1219; color: #f3f4f6; padding-bottom: 74px; }
+    header { background: #181d29; padding: 14px 16px; border-bottom: 1px solid #262e40; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sync-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #93c5fd; white-space: nowrap; }
     .sync-badge.live { background: #13281d; color: #4ade80; }
     .screen { display: none; padding: 16px; }
     .screen.active { display: block; }
-    .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
     .seat { background: #1b2232; border: 1px solid #2c364d; border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer; transition: 0.15s; }
     .seat:hover { border-color: #4b5563; }
     .seat.taken { border-color: #22c55e; background: #13281d; }
     .seat-num { font-size: 12px; color: #9ca3af; }
     .seat-name { font-size: 13px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .chat-box { background: #161b26; border: 1px solid #252e42; border-radius: 12px; height: 220px; padding: 12px; overflow-y: auto; margin-bottom: 10px; }
+    .voice-status { font-size: 12px; color: #93c5fd; background: #161d2e; border: 1px solid #25304a; padding: 8px 12px; border-radius: 10px; margin-bottom: 12px; }
+    .chat-box { background: #161b26; border: 1px solid #252e42; border-radius: 12px; height: 210px; padding: 12px; overflow-y: auto; margin-bottom: 10px; }
     .msg { background: #21293b; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; word-break: break-word; }
     .chat-form { display: flex; gap: 8px; }
     input { flex: 1; background: #1b2232; color: #fff; border: 1px solid #2e3952; border-radius: 10px; padding: 10px 12px; }
     button { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .controls { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .btn-mute { background: #374151; }
     .btn-mute.active { background: #dc2626; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b26; border-top: 1px solid #262e40; display: grid; grid-template-columns: repeat(2, 1fr); }
-    .nav-btn { background: transparent; border-radius: 0; padding: 14px; color: #9ca3af; }
+    .btn-list { background: #0f766e; }
+    .btn-ban { background: #991b1b; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-unban { background: #166534; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b26; border-top: 1px solid #262e40; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .nav-btn { background: transparent; border-radius: 0; padding: 14px 6px; color: #9ca3af; font-size: 13px; }
     .nav-btn.active { color: #fff; background: #1e2638; }
     .card { background: #181d29; border: 1px solid #262e40; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #242c3d; gap: 8px; }
+    .user-row:last-child { border-bottom: none; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #243047; color: #cbd5e1; margin-right: 6px; }
+    .tag.banned { background: #451a1a; color: #fca5a5; }
   </style>
 </head>
 <body>
@@ -41,13 +49,15 @@
 
   <section id="roomScreen" class="screen active">
     <div class="seats-grid" id="seatsGrid"></div>
+    <div id="voiceStatus" class="voice-status">الصوت المباشر: جاهز — اجلس على مقعد لتفعيل البث الصوتي مع الجالسين.</div>
 
     <div class="controls">
       <button id="muteBtn" class="btn-mute" onclick="toggleMute()">المايك: مفعل</button>
       <button onclick="leaveSeat()">نزول من المقعد</button>
+      <button class="btn-list" onclick="switchTab('list')">القائمة والحظر</button>
     </div>
 
-    <h3 style="margin: 18px 0 8px; font-size: 15px;">الدردشة النصية</h3>
+    <h3 style="margin: 16px 0 8px; font-size: 15px;">الدردشة النصية</h3>
     <div class="chat-box" id="chatBox">
       <div class="msg">أهلاً بك في الغرفة. اضغط على أي مقعد للجلوس وطلب الميكروفون.</div>
     </div>
@@ -57,10 +67,23 @@
     </form>
   </section>
 
+  <section id="listScreen" class="screen">
+    <div class="card">
+      <h3 style="margin: 0 0 10px; font-size: 15px;">قائمة المتواجدين في الغرفة</h3>
+      <div id="presenceList"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin: 0 0 10px; font-size: 15px;">قائمة المحظورين</h3>
+      <div id="bannedList"></div>
+    </div>
+  </section>
+
   <section id="accountScreen" class="screen">
     <div class="card">
       <div><strong>الاسم:</strong> <span id="userNameLabel">جمال</span></div>
-      <div style="margin-top: 6px;"><strong>المعرف (ID):</strong> 1001</div>
+      <div style="margin-top: 6px;"><strong>المعرف (ID):</strong> <span id="userIdLabel"></span></div>
+      <div style="margin-top: 6px;"><strong>الحالة:</strong> <span id="banStateLabel">مسموح</span></div>
     </div>
     <div class="card">
       <label style="display:block; margin-bottom:8px;">تغيير اسم العرض:</label>
@@ -71,8 +94,11 @@
     </div>
   </section>
 
+  <div id="remoteAudioContainer" style="display:none;"></div>
+
   <nav class="bottom-nav">
     <button id="tabRoom" class="nav-btn active" onclick="switchTab('room')">الغرفة</button>
+    <button id="tabList" class="nav-btn" onclick="switchTab('list')">القائمة</button>
     <button id="tabAccount" class="nav-btn" onclick="switchTab('account')">الحساب</button>
   </nav>
 
@@ -82,11 +108,56 @@
     const SUPABASE_KEY = "sb_publishable_SxXnu4xX0haVfoAHWIgeig_ZHNPzwOf";
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentUser = "جمال";
-    let mySeat = null; // فهرس المقعد من 0 إلى 7
+    const peerId = localStorage.getItem("hopi_peer_id") || ("u_" + Math.random().toString(36).slice(2, 9));
+    localStorage.setItem("hopi_peer_id", peerId);
+    document.getElementById("userIdLabel").textContent = peerId;
+
+    let currentUser = localStorage.getItem("hopi_user_name") || "جمال";
+    document.getElementById("userNameLabel").textContent = currentUser;
+
+    let bannedUsers = JSON.parse(localStorage.getItem("hopi_banned_users") || "[]");
+    let mySeat = null;
     let isMuted = false;
     let localStream = null;
     let seats = Array(8).fill(null);
+    let onlineMembers = {};
+    const peerConnections = {};
+    const rtcConfig = {
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+    };
+
+    const roomChannel = supabaseClient.channel("hopi-voice-live", {
+      config: { presence: { key: peerId } }
+    });
+
+    function isUserBanned(name) {
+      return bannedUsers.includes(name);
+    }
+
+    function saveBannedUsers() {
+      localStorage.setItem("hopi_banned_users", JSON.stringify(bannedUsers));
+      roomChannel.send({
+        type: "broadcast",
+        event: "ban-sync",
+        payload: { bannedUsers }
+      });
+      updateBanUI();
+      renderPresenceAndBans();
+    }
+
+    function updateBanUI() {
+      const bannedMe = isUserBanned(currentUser);
+      document.getElementById("banStateLabel").textContent = bannedMe ? "محظور" : "مسموح";
+      document.getElementById("msgInput").disabled = bannedMe;
+      document.getElementById("sendBtn").disabled = bannedMe;
+      if (bannedMe && mySeat !== null) {
+        leaveSeat();
+      }
+    }
+
+    function setVoiceStatus(text) {
+      document.getElementById("voiceStatus").textContent = "الصوت المباشر: " + text;
+    }
 
     function setSyncBadge(text, isLive = false) {
       const badge = document.getElementById("syncStatus");
@@ -116,15 +187,164 @@
       box.innerHTML = `<div class="msg">أهلاً بك في الغرفة. اضغط على أي مقعد للجلوس وطلب الميكروفون.</div>`;
 
       (messagesList || []).forEach(row => {
+        const sender = row.sender_name || row.user_name || "مستخدم";
+        if (isUserBanned(sender)) return;
+        const content = row.content || row.message || row.text || "";
         const div = document.createElement("div");
         div.className = "msg";
-        const sender = row.sender_name || row.user_name || "مستخدم";
-        const content = row.content || row.message || row.text || "";
         div.textContent = `${sender}: ${content}`;
         box.appendChild(div);
       });
 
       box.scrollTop = box.scrollHeight;
+    }
+
+    function renderPresenceAndBans() {
+      const presenceEl = document.getElementById("presenceList");
+      const bannedEl = document.getElementById("bannedList");
+      const entries = Object.entries(onlineMembers);
+
+      if (entries.length === 0) {
+        presenceEl.innerHTML = `<div style="color:#9ca3af; font-size:13px;">لا يوجد أعضاء مسجلون حالياً.</div>`;
+      } else {
+        presenceEl.innerHTML = "";
+        entries.forEach(([id, info]) => {
+          const name = info.name || "مستخدم";
+          const seatLabel = info.seat !== null && info.seat !== undefined ? `مقعد ${info.seat + 1}` : "مستمع";
+          const banned = isUserBanned(name);
+          const row = document.createElement("div");
+          row.className = "user-row";
+
+          const left = document.createElement("div");
+          left.innerHTML = `<strong>${name}</strong> <span class="tag">${seatLabel}</span>${banned ? `<span class="tag banned">محظور</span>` : ""}`;
+
+          row.appendChild(left);
+
+          if (id !== peerId) {
+            const actionBtn = document.createElement("button");
+            actionBtn.className = banned ? "btn-unban" : "btn-ban";
+            actionBtn.textContent = banned ? "فك الحظر" : "حظر";
+            actionBtn.onclick = () => toggleBanUser(name);
+            row.appendChild(actionBtn);
+          }
+
+          presenceEl.appendChild(row);
+        });
+      }
+
+      if (bannedUsers.length === 0) {
+        bannedEl.innerHTML = `<div style="color:#9ca3af; font-size:13px;">لا يوجد مستخدمون محظورون.</div>`;
+      } else {
+        bannedEl.innerHTML = "";
+        bannedUsers.forEach(name => {
+          const row = document.createElement("div");
+          row.className = "user-row";
+          row.innerHTML = `<span>${name} <span class="tag banned">محظور</span></span>`;
+          const btn = document.createElement("button");
+          btn.className = "btn-unban";
+          btn.textContent = "فك الحظر";
+          btn.onclick = () => toggleBanUser(name);
+          row.appendChild(btn);
+          bannedEl.appendChild(row);
+        });
+      }
+    }
+
+    function toggleBanUser(name) {
+      if (!name || name === currentUser) return;
+      if (isUserBanned(name)) {
+        bannedUsers = bannedUsers.filter(u => u !== name);
+      } else {
+        bannedUsers.push(name);
+        seats = seats.map(occ => (occ === name ? null : occ));
+        renderSeats();
+      }
+      saveBannedUsers();
+      loadMessagesFromCloud();
+    }
+
+    async function syncPresenceState() {
+      await roomChannel.track({
+        name: currentUser,
+        seat: mySeat,
+        muted: isMuted
+      });
+    }
+
+    function createPeerConnection(remoteId) {
+      if (peerConnections[remoteId]) return peerConnections[remoteId];
+      const pc = new RTCPeerConnection(rtcConfig);
+
+      if (localStream) {
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      }
+
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          roomChannel.send({
+            type: "broadcast",
+            event: "webrtc-signal",
+            payload: {
+              from: peerId,
+              to: remoteId,
+              candidate: event.candidate
+            }
+          });
+        }
+      };
+
+      pc.ontrack = (event) => {
+        let audioEl = document.getElementById("audio_" + remoteId);
+        if (!audioEl) {
+          audioEl = document.createElement("audio");
+          audioEl.id = "audio_" + remoteId;
+          audioEl.autoplay = true;
+          audioEl.playsInline = true;
+          document.getElementById("remoteAudioContainer").appendChild(audioEl);
+        }
+        audioEl.srcObject = event.streams[0];
+        setVoiceStatus("متصل صوتياً مع الجالسين في الغرفة.");
+      };
+
+      peerConnections[remoteId] = pc;
+      return pc;
+    }
+
+    async function startVoiceWithPeers() {
+      if (!localStream || mySeat === null) return;
+      const seatedPeers = Object.entries(onlineMembers).filter(
+        ([id, info]) => id !== peerId && info.seat !== null && info.seat !== undefined && !isUserBanned(info.name)
+      );
+
+      for (const [remoteId] of seatedPeers) {
+        const pc = createPeerConnection(remoteId);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
+        await roomChannel.send({
+          type: "broadcast",
+          event: "webrtc-signal",
+          payload: {
+            from: peerId,
+            to: remoteId,
+            offer
+          }
+        });
+      }
+      setVoiceStatus("الميكروفون نشط على المقعد " + (mySeat + 1));
+    }
+
+    function stopLocalVoice() {
+      if (localStream) {
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+      }
+      Object.keys(peerConnections).forEach(id => {
+        peerConnections[id].close();
+        delete peerConnections[id];
+        const audioEl = document.getElementById("audio_" + id);
+        if (audioEl) audioEl.remove();
+      });
+      setVoiceStatus("متوقف — اجلس على مقعد لتفعيل البث الصوتي.");
     }
 
     async function loadSeatsFromCloud() {
@@ -143,7 +363,8 @@
       (data || []).forEach(row => {
         const seatIdx = Number(row.seat_number) - 1;
         if (seatIdx >= 0 && seatIdx < 8) {
-          nextSeats[seatIdx] = row.user_name || row.occupant_name || null;
+          const occupant = row.user_name || row.occupant_name || null;
+          nextSeats[seatIdx] = occupant && !isUserBanned(occupant) ? occupant : null;
         }
       });
 
@@ -188,6 +409,10 @@
     }
 
     async function takeSeat(idx) {
+      if (isUserBanned(currentUser)) {
+        alert("حسابك محظور من الجلوس على المقاعد.");
+        return;
+      }
       if (seats[idx] && seats[idx] !== currentUser) {
         alert("هذا المقعد مشغول حالياً.");
         return;
@@ -209,6 +434,8 @@
         applyMuteState();
         renderSeats();
         await saveSeatRow(idx, currentUser);
+        await syncPresenceState();
+        await startVoiceWithPeers();
       } catch (err) {
         alert("تعذر الوصول للميكروفون. تأكد من فتح الصفحة عبر رابط HTTPS ومنح الإذن.");
       }
@@ -221,6 +448,8 @@
         mySeat = null;
         renderSeats();
         await saveSeatRow(seatToFree, null);
+        stopLocalVoice();
+        await syncPresenceState();
       }
     }
 
@@ -229,6 +458,7 @@
       applyMuteState();
       if (mySeat !== null) {
         saveSeatRow(mySeat, currentUser);
+        syncPresenceState();
       }
     }
 
@@ -243,6 +473,10 @@
 
     async function sendMsg(e) {
       e.preventDefault();
+      if (isUserBanned(currentUser)) {
+        alert("أنت محظور من إرسال الرسائل.");
+        return;
+      }
       const input = document.getElementById("msgInput");
       const btn = document.getElementById("sendBtn");
       const text = input.value.trim();
@@ -269,8 +503,10 @@
       if (!val) return;
       const oldName = currentUser;
       currentUser = val;
+      localStorage.setItem("hopi_user_name", currentUser);
       document.getElementById("userNameLabel").textContent = currentUser;
       document.getElementById("nameInput").value = "";
+      updateBanUI();
 
       if (mySeat !== null || seats.includes(oldName)) {
         const targetIdx = mySeat !== null ? mySeat : seats.indexOf(oldName);
@@ -281,32 +517,92 @@
           await saveSeatRow(targetIdx, currentUser);
         }
       }
+      await syncPresenceState();
       alert("تم حفظ الاسم.");
     }
 
     function switchTab(tab) {
-      const isRoom = tab === "room";
-      document.getElementById("roomScreen").classList.toggle("active", isRoom);
-      document.getElementById("accountScreen").classList.toggle("active", !isRoom);
-      document.getElementById("tabRoom").classList.toggle("active", isRoom);
-      document.getElementById("tabAccount").classList.toggle("active", !isRoom);
-      document.getElementById("topTitle").textContent = isRoom ? "الغرفة الصوتية الرئيسية" : "إعدادات الحساب";
+      document.getElementById("roomScreen").classList.toggle("active", tab === "room");
+      document.getElementById("listScreen").classList.toggle("active", tab === "list");
+      document.getElementById("accountScreen").classList.toggle("active", tab === "account");
+
+      document.getElementById("tabRoom").classList.toggle("active", tab === "room");
+      document.getElementById("tabList").classList.toggle("active", tab === "list");
+      document.getElementById("tabAccount").classList.toggle("active", tab === "account");
+
+      const titles = {
+        room: "الغرفة الصوتية الرئيسية",
+        list: "القائمة والحظر",
+        account: "إعدادات الحساب"
+      };
+      document.getElementById("topTitle").textContent = titles[tab] || "الغرفة الصوتية الرئيسية";
+      if (tab === "list") renderPresenceAndBans();
     }
 
-    supabaseClient
-      .channel("hopi-voice-sync")
+    roomChannel
+      .on("presence", { event: "sync" }, () => {
+        const state = roomChannel.presenceState();
+        const nextMembers = {};
+        Object.entries(state).forEach(([id, metas]) => {
+          if (metas && metas.length > 0) {
+            nextMembers[id] = metas[0];
+          }
+        });
+        onlineMembers = nextMembers;
+        renderPresenceAndBans();
+      })
+      .on("broadcast", { event: "ban-sync" }, ({ payload }) => {
+        if (payload && Array.isArray(payload.bannedUsers)) {
+          bannedUsers = payload.bannedUsers;
+          localStorage.setItem("hopi_banned_users", JSON.stringify(bannedUsers));
+          updateBanUI();
+          loadSeatsFromCloud();
+          loadMessagesFromCloud();
+          renderPresenceAndBans();
+        }
+      })
+      .on("broadcast", { event: "webrtc-signal" }, async ({ payload }) => {
+        if (!payload || payload.to !== peerId) return;
+        const senderId = payload.from;
+        const pc = createPeerConnection(senderId);
+
+        if (payload.offer) {
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.offer));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await roomChannel.send({
+            type: "broadcast",
+            event: "webrtc-signal",
+            payload: {
+              from: peerId,
+              to: senderId,
+              answer
+            }
+          });
+        } else if (payload.answer) {
+          await pc.setRemoteDescription(new RTCSessionDescription(payload.answer));
+        } else if (payload.candidate) {
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
+          } catch (e) {
+            console.warn("ICE candidate error:", e);
+          }
+        }
+      })
       .on("postgres_changes", { event: "*", schema: "public", table: "seats" }, () => {
         loadSeatsFromCloud();
       })
       .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
         loadMessagesFromCloud();
       })
-      .subscribe((status) => {
+      .subscribe(async (status) => {
         if (status === "SUBSCRIBED") {
           setSyncBadge("متصل لحظياً", true);
+          await syncPresenceState();
         }
       });
 
+    updateBanUI();
     renderSeats();
     loadSeatsFromCloud();
     loadMessagesFromCloud();
