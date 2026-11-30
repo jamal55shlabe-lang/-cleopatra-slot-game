@@ -3,228 +3,418 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>غرفة صوتية - Hopi Voice</title>
+  <title>Hopi Star - الغرف والحفلات</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f1219; color: #f3f4f6; padding-bottom: 84px; overflow-x: hidden; }
-    .ticker { background: #92400e; color: #fef3c7; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    header { background: #181d29; padding: 12px 14px; border-bottom: 1px solid #262e40; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .coins { background: #2b2108; border: 1px solid #eab308; color: #fde047; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
-    .badge { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: #1e293b; color: #93c5fd; }
-    .badge.live { background: #13281d; color: #4ade80; }
-    .banner { display: none; margin: 10px 14px 0; padding: 9px 12px; border-radius: 10px; background: #1e1b4b; border: 1px solid #818cf8; font-size: 12px; font-weight: 600; }
-    .banner.show { display: block; }
-    .tub-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 90; align-items: center; justify-content: center; padding: 16px; }
-    .tub-modal.show { display: flex; }
-    .tub-card { width: 100%; max-width: 340px; background: #1c1917; border: 2px solid #facc15; border-radius: 18px; padding: 18px; text-align: center; }
-    .screen { display: none; padding: 14px; }
-    .screen.active { display: block; }
-    .seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
-    .seat { background: #1b2232; border: 1px solid #2c364d; border-radius: 12px; padding: 10px 5px; text-align: center; cursor: pointer; }
-    .seat.taken { border-color: #22c55e; background: #13281d; }
-    .seat.mic-on { outline: 2px solid #38bdf8; }
-    .seat-n { font-size: 11px; color: #9ca3af; }
-    .seat-u { font-size: 12px; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .seat-r { font-size: 10px; color: #fbbf24; margin-top: 2px; min-height: 13px; }
-    .status-box { font-size: 12px; color: #93c5fd; background: #161d2e; border: 1px solid #25304a; padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; }
-    .controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .card { background: #181d29; border: 1px solid #262e40; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-    .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; }
-    .gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; max-height: 230px; overflow-y: auto; background: #121723; border: 1px solid #252f45; border-radius: 10px; padding: 6px; margin-bottom: 8px; }
-    .gift-item { background: #1c2436; border: 1px solid #2f3b54; border-radius: 9px; padding: 7px 4px; text-align: center; color: #fff; font-size: 11px; cursor: pointer; }
-    .gift-item.active { border-color: #facc15; background: #3b2459; }
-    .chat { background: #161b26; border: 1px solid #252e42; border-radius: 12px; height: 175px; padding: 10px; overflow-y: auto; margin-bottom: 8px; }
-    .msg { background: #21293b; padding: 7px 10px; border-radius: 8px; margin-bottom: 7px; font-size: 13px; word-break: break-word; }
-    .row-form { display: flex; gap: 7px; flex-wrap: wrap; }
-    input, select { flex: 1; min-width: 110px; background: #1b2232; color: #fff; border: 1px solid #2e3952; border-radius: 10px; padding: 9px 10px; font-size: 12px; }
-    button { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 9px 12px; font-weight: 600; cursor: pointer; font-size: 12px; }
-    .g-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
-    .g-tab { background: #1e2538; color: #cbd5e1; padding: 8px 4px; font-size: 11px; }
-    .g-tab.active { background: #b45309; color: #fff; }
-    .reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-    .reel { background: #121722; border: 1px solid #334155; border-radius: 10px; padding: 12px; text-align: center; font-size: 22px; }
-    .list-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #242c3d; gap: 6px; flex-wrap: wrap; font-size: 12px; }
-    .tag { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: #243047; color: #e2e8f0; }
-    .btn-gold { background: #b45309; }
-    .btn-purple { background: #7e22ce; }
+    body { margin: 0; background: #140f24; color: #fff; padding-bottom: 78px; overflow-x: hidden; }
+
+    .top-bar {
+      background: linear-gradient(90deg, #4c1d95, #7e22ce, #b45309);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #f59e0b;
+    }
+    .brand { font-weight: 800; font-size: 16px; color: #fef08a; }
+    .pill-gold {
+      background: rgba(24, 18, 5, 0.85);
+      border: 1px solid #facc15;
+      color: #fde047;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pill-live {
+      background: #052e16;
+      border: 1px solid #22c55e;
+      color: #4ade80;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .marquee-box {
+      background: linear-gradient(90deg, #1e1b4b, #312e81, #1e1b4b);
+      border-bottom: 1px solid #6366f1;
+      padding: 7px 12px;
+      font-size: 12px;
+      color: #e0e7ff;
+      font-weight: 600;
+    }
+
+    .page { display: none; padding: 14px; }
+    .page.active { display: block; }
+
+    .hero-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .hero-card {
+      background: linear-gradient(145deg, #2e1065, #1e1b4b);
+      border: 1px solid #a855f7;
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .hero-card.gold { background: linear-gradient(145deg, #78350f, #451a03); border-color: #facc15; }
+    .hero-card.pink { background: linear-gradient(145deg, #831843, #3b0764); border-color: #f472b6; }
+    .hero-card strong { display: block; font-size: 12px; margin-top: 4px; }
+
+    .room-banner-card {
+      background: linear-gradient(135deg, #451a03, #2e1065);
+      border: 1px solid #fbbf24;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+    .seat {
+      background: #1c1630;
+      border: 1px solid #4c3b7a;
+      border-radius: 12px;
+      padding: 9px 4px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .seat.taken { background: #0f291e; border-color: #22c55e; }
+    .seat.speaking { box-shadow: 0 0 12px rgba(250, 204, 21, 0.7); border-color: #facc15; }
+    .seat-num { font-size: 10px; color: #cbd5e1; }
+    .seat-name { font-size: 12px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seat-tag { font-size: 10px; color: #fde047; margin-top: 2px; min-height: 13px; }
+
+    .panel {
+      background: #1d1730;
+      border: 1px solid #382b5e;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    input, select {
+      flex: 1;
+      min-width: 110px;
+      background: #120e1f;
+      color: #fff;
+      border: 1px solid #4c3b7a;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+    button {
+      background: linear-gradient(135deg, #7e22ce, #4f46e5);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }
     .btn-red { background: #991b1b; }
     .btn-green { background: #15803d; }
-    .nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b26; border-top: 1px solid #262e40; display: grid; grid-template-columns: repeat(5, 1fr); z-index: 30; }
-    .nav button { background: transparent; border-radius: 0; padding: 13px 2px; color: #9ca3af; font-size: 11px; }
-    .nav button.active { color: #fff; background: #1e2638; }
+
+    .gifts-scroll {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      background: #120e1f;
+      border: 1px solid #382b5e;
+      border-radius: 12px;
+      padding: 6px;
+      margin: 8px 0;
+    }
+    .g-btn {
+      background: #231b3b;
+      border: 1px solid #3f3169;
+      border-radius: 10px;
+      padding: 7px 4px;
+      color: #fff;
+      text-align: center;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .g-btn.sel { border-color: #facc15; background: #4c1d95; }
+
+    .chat-box {
+      background: #120e1f;
+      border: 1px solid #382b5e;
+      border-radius: 12px;
+      height: 170px;
+      overflow-y: auto;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .chat-msg {
+      background: #241c3d;
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-bottom: 7px;
+      font-size: 12px;
+      word-break: break-word;
+    }
+
+    .wallet-banner {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: #241c3d;
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .stats-grid strong { display: block; font-size: 14px; color: #fde047; }
+
+    .notice-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #2e234d;
+      font-size: 12px;
+      gap: 8px;
+    }
+    .notice-item:last-child { border-bottom: none; }
+
+    .tub-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.78);
+      z-index: 95;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .tub-overlay.open { display: flex; }
+    .tub-box {
+      background: linear-gradient(160deg, #451a03, #1e1b4b);
+      border: 2px solid #facc15;
+      border-radius: 20px;
+      padding: 18px;
+      width: 100%;
+      max-width: 330px;
+      text-align: center;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(90deg, #2e1065, #451a03, #2e1065);
+      border-top: 1px solid #facc15;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+    }
+    .b-tab {
+      background: transparent;
+      border-radius: 0;
+      padding: 12px 4px;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .b-tab.active {
+      background: rgba(250, 204, 21, 0.22);
+      color: #fde047;
+    }
   </style>
 </head>
 <body>
-  <div id="winnerBar" class="ticker">🏆 شريط الفائزين: بانتظار أبطال جاك بوت وكيلو بترا وسلوت وصيد السمك...</div>
-
-  <header>
-    <span id="pageTitle">الغرفة الصوتية الرئيسية</span>
-    <div class="meta">
-      <span id="topCoins" class="coins">🪙 مفتوح ∞</span>
-      <span id="connBadge" class="badge">جاري الاتصال...</span>
-    </div>
-  </header>
-
-  <div id="roomBanner" class="banner"></div>
-
-  <div id="tubModal" class="tub-modal" onclick="closeTub()">
-    <div class="tub-card" onclick="event.stopPropagation()">
-      <div style="font-size:44px;">🪙🪣💰</div>
-      <div id="tubTitle" style="font-size:16px; font-weight:800; color:#fde047; margin:6px 0;"></div>
-      <div id="tubDesc" style="font-size:13px; margin-bottom:12px;"></div>
-      <button class="btn-gold" onclick="closeTub()">استلام</button>
+  <div class="top-bar">
+    <div id="headerTitle" class="brand">✨ Hopi Star</div>
+    <div class="row" style="gap:6px;">
+      <span id="topCoins" class="pill-gold">🪙 مفتوح ∞</span>
+      <span id="connStatus" class="pill-live">متصل</span>
     </div>
   </div>
 
-  <!-- الغرفة -->
-  <section id="secRoom" class="screen active">
-    <div id="seatsGrid" class="seats"></div>
-    <div id="micStatus" class="status-box">المايك: جاهز — اضغط على مقعد لتفعيل البث وتحديث المايكات.</div>
+  <div id="topTicker" class="marquee-box">🏆 شريط الفائزين والهدايا: مرحباً بك في الغرفة الصوتية • جاك بوت • كيلو بترا • سلوت • صيد السمك</div>
 
-    <div class="controls">
-      <button id="muteToggleBtn" onclick="toggleMute()">المايك: مفعل</button>
-      <button onclick="leaveSeat()">نزول من المقعد</button>
-      <button class="btn-gold" onclick="showSec('games')">الألعاب</button>
-      <button class="btn-purple" onclick="showSec('admin')">رومات الإدارة</button>
+  <div id="tubModal" class="tub-overlay" onclick="closeTub()">
+    <div class="tub-box" onclick="event.stopPropagation()">
+      <div style="font-size:44px;">🪙🪣💰</div>
+      <div id="tubWinName" style="font-size:16px; font-weight:800; color:#fde047; margin:6px 0;"></div>
+      <div id="tubWinPrize" style="font-size:13px; margin-bottom:12px;"></div>
+      <button class="btn-gold" onclick="closeTub()">استلام الجائزة</button>
+    </div>
+  </div>
+
+  <!-- 1. حفلات (الغرفة الصوتية + الهدايا المحظوظ + الألعاب) -->
+  <section id="pageParties" class="page active">
+    <div class="hero-cards">
+      <div class="hero-card gold" onclick="openGameModal('جاك بوت')">🎰<strong>جاك بوت</strong></div>
+      <div class="hero-card pink" onclick="openGameModal('كيلو بترا')">🏺<strong>كيلو بترا</strong></div>
+      <div class="hero-card" onclick="openGameModal('صيد السمك')">🐟<strong>صيد السمك</strong></div>
     </div>
 
-    <div class="card">
+    <div class="room-banner-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:13px;">هدايا المحظوظ (60 هدية) والهدايا العادية</strong>
-        <span style="font-size:12px; color:#fde047;">رصيدك: <span id="roomCoins">مفتوح ∞</span></span>
+        <strong style="font-size:13px; color:#fde047;">🎙️ غرفة الحفلات والصوت المباشر</strong>
+        <span id="micBadge" style="font-size:11px; color:#86efac;">المايك: مفعل</span>
       </div>
-      <div class="mode-row">
-        <button id="btnModeLucky" class="btn-purple" onclick="setMode('lucky')">🍀 محظوظ (60 هدية)</button>
-        <button id="btnModeNormal" style="background:#334155;" onclick="setMode('normal')">🎁 هدايا عادية</button>
-      </div>
-      <div id="giftsGrid" class="gifts"></div>
-      <div class="row-form">
-        <select id="giftTarget"></select>
-        <button class="btn-purple" onclick="sendGift()">إرسال الهدية</button>
+
+      <div id="seatsBox" class="seats"></div>
+
+      <div class="row">
+        <button id="muteBtn" onclick="toggleMic()">كتم / فتح المايك</button>
+        <button onclick="leaveSeat()">نزول من المقعد</button>
+        <button class="btn-gold" onclick="openGameModal('سلوت')">🎡 سلوت</button>
       </div>
     </div>
 
-    <div id="chatBox" class="chat">
-      <div class="msg">أهلاً بك في الغرفة. اختر مقعداً أو أرسل رسالة أو هدية أو العب.</div>
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:13px;">🍀 هدايا المحظوظ (60 هدية من 10 كوينز)</strong>
+        <button class="btn-gold" style="padding:6px 10px; font-size:11px;" onclick="toggleGiftList()">إظهار / إخفاء</button>
+      </div>
+      <div id="giftsBox" class="gifts-scroll"></div>
+      <div class="row">
+        <select id="giftToSelect"></select>
+        <button class="btn-gold" onclick="sendLuckyGift()">إرسال هدية</button>
+      </div>
     </div>
-    <form class="row-form" onsubmit="sendChat(event)">
-      <input id="chatInput" placeholder="اكتب رسالة..." required />
-      <button type="submit">إرسال</button>
-    </form>
-  </section>
 
-  <!-- الألعاب -->
-  <section id="secGames" class="screen">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-        <strong>صندوق الألعاب</strong>
-        <span style="color:#fde047; font-size:12px;">رصيدك: <span id="gameCoins">مفتوح ∞</span></span>
+    <div id="gameBox" class="panel" style="display:none; border-color:#facc15;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong id="activeGameTitle" style="color:#fde047;">لعبة جاك بوت</strong>
+        <button class="btn-red" style="padding:5px 9px; font-size:11px;" onclick="closeGameModal()">إغلاق</button>
       </div>
-      <div class="g-tabs">
-        <button id="gt-jackpot" class="g-tab active" onclick="pickGame('jackpot')">جاك بوت</button>
-        <button id="gt-cleopatra" class="g-tab" onclick="pickGame('cleopatra')">كيلو بترا</button>
-        <button id="gt-slot" class="g-tab" onclick="pickGame('slot')">سلوت</button>
-        <button id="gt-fishing" class="g-tab" onclick="pickGame('fishing')">صيد السمك</button>
-      </div>
-      <div class="row-form">
+      <div class="row" style="margin-bottom:8px;">
         <select id="betSel">
           <option value="50">رهان 50</option>
           <option value="100" selected>رهان 100</option>
           <option value="500">رهان 500</option>
           <option value="1000">رهان 1000</option>
         </select>
-        <select id="pickSel">
+        <select id="slotPick">
           <option value="1">خيار 1</option>
           <option value="2">خيار 2</option>
           <option value="3">خيار 3</option>
         </select>
+        <button class="btn-gold" onclick="playGame()">العب الآن</button>
       </div>
-      <div class="reels">
-        <div id="r1" class="reel">🎰</div>
-        <div id="r2" class="reel">🏺</div>
-        <div id="r3" class="reel">🐟</div>
+      <div id="gameResultText" style="font-size:12px; color:#fef08a;">الربح يفتح طشت النقود ويحدّث المايكات وشريط الفائزين.</div>
+    </div>
+
+    <div class="panel">
+      <strong style="display:block; margin-bottom:6px; font-size:13px;">💬 دردشة الغرفة</strong>
+      <div id="chatBox" class="chat-box">
+        <div class="chat-msg">أهلاً بك في الغرفة الصوتية. اضغط على أي مقعد للجلوس أو أرسل هدية أو العب.</div>
       </div>
-      <button id="playBtn" class="btn-gold" style="width:100%; padding:11px;" onclick="runGame()">العب جاك بوت</button>
-      <div id="gameOut" class="status-box" style="margin-top:8px;">الفوز يطلق طشت النقود وشريط الفائزين ويحدّث المايكات تلقائياً.</div>
+      <form class="row" onsubmit="sendChatMsg(event)">
+        <input id="chatInp" placeholder="اكتب رسالة..." required />
+        <button type="submit">إرسال</button>
+      </form>
     </div>
   </section>
 
-  <!-- رومات الإدارة ويديات الإدارة وحظر الجميع -->
-  <section id="secAdmin" class="screen">
-    <div class="card">
-      <strong style="display:block; margin-bottom:8px;">رومات الإدارة</strong>
-      <div class="row-form" style="margin-bottom:8px;">
-        <select id="adminRoomsSel" onchange="changeAdminRoom()"></select>
-        <input id="newAdminRoom" placeholder="اسم روم إدارة جديد..." />
-        <button class="btn-gold" onclick="createAdminRoom()">إضافة</button>
-      </div>
-      <div id="activeAdminRoomTxt" style="font-size:12px; color:#fcd34d;">الروم الإداري النشط: الروم الإداري الرئيسي</div>
+  <!-- 2. اكتشاف (قائمة الغرف + الإدارة + الحظر + الشحن) -->
+  <section id="pageDiscover" class="page">
+    <div class="hero-cards">
+      <div class="hero-card gold" onclick="switchAdminRoom('الروم الإداري الرئيسي')">👑<strong>الروم الإداري</strong></div>
+      <div class="hero-card pink" onclick="switchAdminRoom('روم الهدايا والفعاليات')">🎁<strong>الفعاليات</strong></div>
+      <div class="hero-card" onclick="switchAdminRoom('روم الحظر والأمن')">🛡️<strong>الحظر والأمن</strong></div>
     </div>
 
-    <div class="card">
-      <strong style="display:block; margin-bottom:8px;">يديات الإدارة (Admin IDs)</strong>
-      <div class="row-form" style="margin-bottom:8px;">
-        <input id="admUserInp" placeholder="اسم الحساب..." />
-        <input id="admCodeInp" placeholder="يد الإدارة (مثال ADM-1)..." />
-        <button class="btn-green" onclick="grantAdminId()">منح يد</button>
+    <div class="panel">
+      <strong style="display:block; margin-bottom:8px;">🏛️ رومات الإدارة ويديات الإدارة</strong>
+      <div id="activeAdminRoomBanner" style="font-size:12px; color:#fde047; margin-bottom:8px;">الروم النشط: الروم الإداري الرئيسي</div>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="adminNameInp" placeholder="اسم المشرف..." />
+        <input id="adminCodeInp" placeholder="يد الإدارة (مثال ID-900)..." />
+        <button class="btn-green" onclick="addAdminHand()">منح يد إدارة</button>
       </div>
-      <div id="admList"></div>
+      <div id="adminHandsBox"></div>
     </div>
 
-    <div class="card">
-      <strong style="display:block; margin-bottom:8px;">تحكم صاحب البرنامج بحظر الجميع والمايكات</strong>
-      <div class="controls">
-        <button class="btn-red" onclick="banAll()">حظر الجميع (صاحب البرنامج)</button>
-        <button class="btn-green" onclick="unbanAll()">فك الحظر عن الجميع</button>
-        <button onclick="updateMics('تحديث إداري للمايكات')">تحديث المايكات</button>
+    <div class="panel">
+      <strong style="display:block; margin-bottom:8px;">💰 شحن كوينزات لحساب / آيدي</strong>
+      <div class="row">
+        <input id="chargeUserInp" placeholder="اسم الحساب أو الآيدي..." />
+        <input id="chargeAmtInp" type="number" min="1" placeholder="الكمية..." />
+        <button class="btn-gold" onclick="chargeAccount()">شحن</button>
       </div>
+    </div>
+
+    <div class="panel">
+      <strong style="display:block; margin-bottom:8px;">🚫 تحكم صاحب البرنامج بحظر الجميع</strong>
+      <div class="row">
+        <button class="btn-red" onclick="banEveryone()">حظر الجميع</button>
+        <button class="btn-green" onclick="unbanEveryone()">فك الحظر عن الجميع</button>
+      </div>
+      <div id="bannedUsersBox" style="margin-top:8px; font-size:12px; color:#fca5a5;"></div>
     </div>
   </section>
 
-  <!-- القائمة والشحن والحظر -->
-  <section id="secList" class="screen">
-    <div class="card">
-      <strong style="display:block; margin-bottom:8px;">شحن كوينزات لحساب / آيدي (الحسابات الجديدة تبدأ برصيد 0)</strong>
-      <div class="row-form" style="margin-bottom:8px;">
-        <input id="chName" placeholder="اسم الحساب أو الآيدي..." />
-        <input id="chAmt" type="number" min="1" placeholder="عدد الكوينزات..." />
-        <button class="btn-gold" onclick="doCharge()">شحن</button>
-      </div>
-    </div>
-    <div class="card">
-      <strong style="display:block; margin-bottom:8px;">المتواجدون في الغرفة</strong>
-      <div id="membersBox"></div>
-    </div>
-    <div class="card">
-      <strong style="display:block; margin-bottom:8px;">المحظورون</strong>
-      <div id="bannedBox"></div>
-    </div>
-  </section>
-
-  <!-- الحساب -->
-  <section id="secAccount" class="screen">
-    <div class="card">
-      <div><strong>الاسم:</strong> <span id="accName"></span></div>
-      <div style="margin-top:6px;"><strong>الآيدي:</strong> <span id="accId"></span></div>
-      <div style="margin-top:6px;"><strong>اللفل:</strong> <span id="accLvl"></span></div>
-      <div style="margin-top:6px;"><strong>الثروة:</strong> <span id="accWlth"></span></div>
-      <div style="margin-top:6px;"><strong>الرصيد:</strong> <span id="accCoins"></span></div>
-    </div>
-    <div class="card">
-      <div class="row-form">
-        <input id="switchAccInp" placeholder="اسم حساب جديد أو موجود..." />
-        <button onclick="switchAccount()">حفظ / تبديل الحساب</button>
+  <!-- 3. رسالة (الإشعارات وسجل الفائزين والهدايا) -->
+  <section id="pageMessages" class="page">
+    <div class="panel">
+      <strong style="display:block; margin-bottom:8px;">🔔 سجل الفائزين والهدايا والإشعارات</strong>
+      <div id="logsBox">
+        <div class="notice-item"><span>إعلان النظام: مرحباً بك في Hopi Star.</span><span class="pill-gold">رسمي</span></div>
       </div>
     </div>
   </section>
 
-  <nav class="nav">
-    <button id="nb-room" class="active" onclick="showSec('room')">الغرفة</button>
-    <button id="nb-games" onclick="showSec('games')">الألعاب</button>
-    <button id="nb-admin" onclick="showSec('admin')">الإدارة</button>
-    <button id="nb-list" onclick="showSec('list')">القائمة</button>
-    <button id="nb-account" onclick="showSec('account')">الحساب</button>
+  <!-- 4. أنا (المحفظة، لفل 100 وثروة 100 للمالك، وتبديل الحسابات) -->
+  <section id="pageMe" class="page">
+    <div class="panel">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+        <div>
+          <div id="meNameTxt" style="font-size:16px; font-weight:800; color:#fde047;">جمال</div>
+          <div id="meIdTxt" style="font-size:11px; color:#cbd5e1;">UID: OWNER-100</div>
+        </div>
+        <span id="meRoleBadge" class="pill-gold">صاحب البرنامج • L100</span>
+      </div>
+
+      <div class="stats-grid">
+        <div><strong id="meLvlTxt">100</strong>لفل</div>
+        <div><strong id="meWealthTxt">100</strong>ثروة</div>
+        <div><strong id="meSeatsCount">0</strong>مقعد</div>
+        <div><strong id="meGiftsCount">0</strong>هدية</div>
+      </div>
+
+      <div class="wallet-banner">
+        <span>💼 محفظة الكوينزات</span>
+        <span id="meWalletCoins">مفتوح ∞</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <strong style="display:block; margin-bottom:8px;">🔄 إنشاء أو تبديل حساب (الحساب الجديد يبدأ برصيد 0)</strong>
+      <div class="row">
+        <input id="newAccInp" placeholder="اكتب اسم الحساب الجديد..." />
+        <button onclick="switchUser()">تبديل / حفظ</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="bottom-bar">
+    <button id="bt-parties" class="b-tab active" onclick="goTab('parties')">🎉 حفلات</button>
+    <button id="bt-discover" class="b-tab" onclick="goTab('discover')">🧭 اكتشاف</button>
+    <button id="bt-messages" class="b-tab" onclick="goTab('messages')">💬 رسالة</button>
+    <button id="bt-me" class="b-tab" onclick="goTab('me')">👤 أنا</button>
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -235,125 +425,13 @@
       ? window.supabase.createClient("https://xlzjqwpmpupxcwpjkhzn.supabase.co", "sb_publishable_SxXnu4xX0haVfoAHWIgeig_ZHNPzwOf")
       : null;
 
-    let me = localStorage.getItem("hopi_me") || OWNER;
-    let myId = localStorage.getItem("hopi_id_" + me) || (me === OWNER ? "OWNER-100" : "ID-" + Math.floor(1000 + Math.random() * 8999));
-    localStorage.setItem("hopi_id_" + me, myId);
+    let currentUser = localStorage.getItem("hs_user") || OWNER;
+    let currentUid = localStorage.getItem("hs_uid_" + currentUser) || (currentUser === OWNER ? "OWNER-100" : "UID-" + Math.floor(10000 + Math.random() * 89999));
+    localStorage.setItem("hs_uid_" + currentUser, currentUid);
 
     const prices60 = [10,15,20,25,30,35,40,45,50,55,60,66,70,77,80,88,90,99,110,125,150,175,200,222,250,300,333,400,450,500,600,700,777,850,950,1000,1200,1500,1800,2000,2200,2500,2800,3000,3500,4000,4200,4500,4800,5000,5400,5800,6000,6300,6600,6900,7000,7200,7400,7500];
-    const shapes60 = ["🌹","👑","🕌","🐎","🪄","🍀","💎","🏆","🎯","🔥","🌟","🦋","🦅","🦁","🐉","⚔️","🛡️","🏺","🎐","🏵️","🌺","🌷","🌻","🌼","🎀","🎁","🎈","🎇","🎆","🌈","☀️","🌙","⭐","💫","⚡","🪙","💰","💵","💴","💶","💷","💳","💍","📿","🛎️","🔔","📯","🎺","🎻","🎸","🥁","🦚","🦢","🦩","🕊️","🏰","⛲","🎡","🎢","🏅"];
-    const titles60 = ["وردة","تاج","جامع","حصان","صولجان","برسيم","جوهرة","كأس","هدف","شعلة","نجمة","فراشة","صقر","أسد","تنين","سيف","درع","جرة","ناقوس","زهرة","جوري","توليب","شمس","أقحوان","شريط","صندوق","بالون","شرارة","ألعاب","قوس","ضياء","قمر","نجم","شهاب","صاعقة","عملة","كيس","ورقة","كنز","بريق","ياقوتة","زمردة","خاتم","مسبحة","جرس","رنين","بوق","نفير","كمان","قيثارة","طبول","طاووس","بجعة","فلامنجو","حمامة","قصر","نافورة","عجلة","أفعوانية","أسطورة"];
+    const icons60 = ["🌹","👑","🕌","🐎","🪄","🍀","💎","🏆","🎯","🔥","🌟","🦋","🦅","🦁","🐉","⚔️","🛡️","🏺","🎐","🏵️","🌺","🌷","🌻","🌼","🎀","🎁","🎈","🎇","🎆","🌈","☀️","🌙","⭐","💫","⚡","🪙","💰","💵","💴","💶","💷","💳","💍","📿","🛎️","🔔","📯","🎺","🎻","🎸","🥁","🦚","🦢","🦩","🕊️","🏰","⛲","🎡","🎢","🏅"];
+    const names60 = ["وردة","تاج","جامع","حصان","صولجان","برسيم","جوهرة","كأس","هدف","شعلة","نجمة","فراشة","صقر","أسد","تنين","سيف","درع","جرة","ناقوس","زهرة","جوري","توليب","شمس","أقحوان","شريط","صندوق","بالون","شرارة","ألعاب","قوس","ضياء","قمر","نجم","شهاب","صاعقة","عملة","كيس","ورقة","كنز","بريق","ياقوتة","زمردة","خاتم","مسبحة","جرس","رنين","بوق","نفير","كمان","قيثارة","طبول","طاووس","بجعة","فلامنجو","حمامة","قصر","نافورة","عجلة","أفعوانية","أسطورة"];
+    const gifts60 = prices60.map((cost, idx) => ({ id: "g" + idx, name: names60[idx] + " #" + (idx + 1), icon: icons60[idx], cost }));
 
-    const lucky60 = prices60.map((cost, i) => ({ id: "l" + i, name: titles60[i] + " #" + (i + 1), icon: shapes60[i], cost }));
-    const normalList = [
-      { id: "n1", name: "وردة عادية", icon: "🌹", cost: 10 },
-      { id: "n2", name: "قلب", icon: "💖", cost: 30 },
-      { id: "n3", name: "قهوة", icon: "☕", cost: 50 },
-      { id: "n4", name: "كيكة", icon: "🎂", cost: 100 },
-      { id: "n5", name: "سيارة", icon: "🏎️", cost: 400 },
-      { id: "n6", name: "يخت", icon: "🛥️", cost: 1200 }
-    ];
-
-    let giftMode = "lucky";
-    let selGift = lucky60[0].id;
-    let selGame = "jackpot";
-    let mySeat = null;
-    let muted = false;
-    let seats = Array(8).fill(null);
-    let banned = JSON.parse(localStorage.getItem("hopi_banned") || "[]");
-    let admRooms = JSON.parse(localStorage.getItem("hopi_adm_rooms") || '["الروم الإداري الرئيسي","روم مراقبة المايكات","روم الهدايا والألعاب"]');
-    let activeAdmRoom = localStorage.getItem("hopi_active_adm_room") || admRooms[0];
-    let admIds = JSON.parse(localStorage.getItem("hopi_adm_ids") || '[{"user":"جمال","code":"ADM-OWNER"}]');
-    let winners = JSON.parse(localStorage.getItem("hopi_winners") || "[]");
-
-    function walletOf(u) {
-      if (u === OWNER) return { coins: UNLIM, xp: 0, lvl: 100, wlth: 100 };
-      const raw = localStorage.getItem("hopi_w_" + u);
-      if (!raw) {
-        const w = { coins: 0, xp: 0, lvl: 1, wlth: 1 };
-        localStorage.setItem("hopi_w_" + u, JSON.stringify(w));
-        return w;
-      }
-      const w = JSON.parse(raw);
-      w.lvl = Math.min(99, 1 + Math.floor((w.xp || 0) / 200));
-      w.wlth = Math.min(99, 1 + Math.floor((w.xp || 0) / 250));
-      return w;
-    }
-
-    function saveWallet(u, w) {
-      if (u === OWNER) return { coins: UNLIM, xp: 0, lvl: 100, wlth: 100 };
-      w.lvl = Math.min(99, 1 + Math.floor((w.xp || 0) / 200));
-      w.wlth = Math.min(99, 1 + Math.floor((w.xp || 0) / 250));
-      localStorage.setItem("hopi_w_" + u, JSON.stringify(w));
-      return w;
-    }
-
-    function fmtCoins(u, c) {
-      return u === OWNER ? "مفتوح ∞" : Number(c || 0).toLocaleString("en-US");
-    }
-
-    function syncEconomy() {
-      const w = walletOf(me);
-      const txt = fmtCoins(me, w.coins);
-      document.getElementById("topCoins").textContent = "🪙 " + txt;
-      document.getElementById("roomCoins").textContent = txt;
-      document.getElementById("gameCoins").textContent = txt;
-      document.getElementById("accCoins").textContent = txt;
-      document.getElementById("accName").textContent = me;
-      document.getElementById("accId").textContent = myId;
-      document.getElementById("accLvl").textContent = String(w.lvl);
-      document.getElementById("accWlth").textContent = String(w.wlth);
-    }
-
-    function updateMics(note) {
-      const stateTxt = mySeat === null ? "خارج المقاعد" : (muted ? "مكتوم" : "مفعل ومباشر");
-      document.getElementById("micStatus").textContent = `المايك: ${stateTxt}${note ? " — " + note : ""}`;
-      document.querySelectorAll(".seat").forEach((el, i) => {
-        el.classList.toggle("mic-on", i === mySeat && !muted);
-      });
-    }
-
-    function renderSeats() {
-      const g = document.getElementById("seatsGrid");
-      g.innerHTML = "";
-      seats.forEach((occ, i) => {
-        const d = document.createElement("div");
-        d.className = "seat" + (occ ? " taken" : "") + (i === mySeat && !muted ? " mic-on" : "");
-        const w = occ ? walletOf(occ) : null;
-        d.innerHTML = `<div class="seat-n">مقعد ${i + 1}</div><div class="seat-u">${occ || "فارغ"}</div><div class="seat-r">${occ ? (occ === OWNER ? "👑 L100" : "L" + w.lvl) : ""}</div>`;
-        d.onclick = () => {
-          if (banned.includes(me) && me !== OWNER) return alert("حسابك محظور.");
-          if (occ && occ !== me) return alert("المقعد مشغول.");
-          seats = seats.map(x => (x === me ? null : x));
-          seats[i] = me;
-          mySeat = i;
-          renderSeats();
-          updateMics("تم الجلوس على مقعد " + (i + 1));
-          if (sb) sb.from("seats").update({ user_name: me, mic_muted: muted }).eq("seat_number", i + 1);
-        };
-        g.appendChild(d);
-      });
-      fillTargets();
-    }
-
-    function leaveSeat() {
-      if (mySeat !== null) {
-        const idx = mySeat;
-        seats[idx] = null;
-        mySeat = null;
-        renderSeats();
-        updateMics("تم النزول من المقعد");
-        if (sb) sb.from("seats").update({ user_name: null, mic_muted: true }).eq("seat_number", idx + 1);
-      }
-    }
-
-    function toggleMute() {
-      muted = !muted;
-      document.getElementById("muteToggleBtn").textContent = muted ? "المايك: مكتوم" : "المايك: مفعل";
-      updateMics(muted ? "تم الكتم" : "تم الفتح");
-    }
-
-    function setMode(m) {
-      giftMode = m;
-      const list = m === "lucky" ? lucky60 : normalList;
-      selGift = list[0].id;
-      document.
+    let selectedGiftId = gifts60[0].id
