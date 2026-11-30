@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>غرفة صوتية - 8 مقاعد</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f1219; color: #f3f4f6; padding-bottom: 72px; }
+    header { background: #181d29; padding: 14px 16px; border-bottom: 1px solid #262e40; font-weight: 700; }
+    .screen { display: none; padding: 16px; }
+    .screen.active { display: block; }
+    .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .seat { background: #1b2232; border: 1px solid #2c364d; border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer; }
+    .seat.taken { border-color: #22c55e; background: #13281d; }
+    .seat-num { font-size: 12px; color: #9ca3af; }
+    .seat-name { font-size: 13px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-box { background: #161b26; border: 1px solid #252e42; border-radius: 12px; height: 220px; padding: 12px; overflow-y: auto; margin-bottom: 10px; }
+    .msg { background: #21293b; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+    .chat-form { display: flex; gap: 8px; }
+    input { flex: 1; background: #1b2232; color: #fff; border: 1px solid #2e3952; border-radius: 10px; padding: 10px 12px; }
+    button { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    .controls { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-mute { background: #374151; }
+    .btn-mute.active { background: #dc2626; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b26; border-top: 1px solid #262e40; display: grid; grid-template-columns: repeat(2, 1fr); }
+    .nav-btn { background: transparent; border-radius: 0; padding: 14px; color: #9ca3af; }
+    .nav-btn.active { color: #fff; background: #1e2638; }
+    .card { background: #181d29; border: 1px solid #262e40; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header id="topTitle">الغرفة الصوتية الرئيسية</header>
+
+  <section id="roomScreen" class="screen active">
+    <div class="seats-grid" id="seatsGrid"></div>
+
+    <div class="controls">
+      <button id="muteBtn" class="btn-mute" onclick="toggleMute()">المايك: مفعل</button>
+      <button onclick="leaveSeat()">نزول من المقعد</button>
+    </div>
+
+    <h3 style="margin: 18px 0 8px; font-size: 15px;">الدردشة النصية</h3>
+    <div class="chat-box" id="chatBox">
+      <div class="msg">أهلاً بك في الغرفة. اضغط على أي مقعد للجلوس وطلب الميكروفون.</div>
+    </div>
+    <form class="chat-form" onsubmit="sendMsg(event)">
+      <input id="msgInput" placeholder="اكتب رسالة..." required />
+      <button type="submit">إرسال</button>
+    </form>
+  </section>
+
+  <section id="accountScreen" class="screen">
+    <div class="card">
+      <div><strong>الاسم:</strong> <span id="userNameLabel">جمال</span></div>
+      <div style="margin-top: 6px;"><strong>المعرف (ID):</strong> 1001</div>
+    </div>
+    <div class="card">
+      <label style="display:block; margin-bottom:8px;">تغيير اسم العرض:</label>
+      <div class="chat-form">
+        <input id="nameInput" placeholder="اسمك في الغرفة" />
+        <button onclick="saveName()">حفظ</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button id="tabRoom" class="nav-btn active" onclick="switchTab('room')">الغرفة</button>
+    <button id="tabAccount" class="nav-btn" onclick="switchTab('account')">الحساب</button>
+  </nav>
+
+  <script>
+    let currentUser = "جمال";
+    let mySeat = null;
+    let isMuted = false;
+    let localStream = null;
+    const seats = Array(8).fill(null);
+
+    function renderSeats() {
+      const grid = document.getElementById("seatsGrid");
+      grid.innerHTML = "";
+      seats.forEach((occupant, idx) => {
+        const div = document.createElement("div");
+        div.className = "seat" + (occupant ? " taken" : "");
+        div.innerHTML = `<div class="seat-num">مقعد ${idx + 1}</div><div class="seat-name">${occupant || "فارغ"}</div>`;
+        div.onclick = () => takeSeat(idx);
+        grid.appendChild(div);
+      });
+    }
+
+    async function takeSeat(idx) {
+      if (seats[idx] && seats[idx] !== currentUser) {
+        alert("هذا المقعد مشغول حالياً.");
+        return;
+      }
+      try {
+        if (!localStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        if (mySeat !== null) seats[mySeat] = null;
+        mySeat = idx;
+        seats[idx] = currentUser;
+        applyMuteState();
+        renderSeats();
+      } catch (err) {
+        alert("تعذر الوصول للميكروفون. تأكد من فتح الصفحة عبر رابط HTTPS ومنح الإذن.");
+      }
+    }
+
+    function leaveSeat() {
+      if (mySeat !== null) {
+        seats[mySeat] = null;
+        mySeat = null;
+        renderSeats();
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      applyMuteState();
+    }
+
+    function applyMuteState() {
+      const btn = document.getElementById("muteBtn");
+      if (localStream) {
+        localStream.getAudioTracks().forEach(track => track.enabled = !isMuted);
+      }
+      btn.textContent = isMuted ? "المايك: مكتوم" : "المايك: مفعل";
+      btn.classList.toggle("active", isMuted);
+    }
+
+    function sendMsg(e) {
+      e.preventDefault();
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg";
+      div.textContent = `${currentUser}: ${text}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      input.value = "";
+    }
+
+    function saveName() {
+      const val = document.getElementById("nameInput").value.trim();
+      if (!val) return;
+      currentUser = val;
+      document.getElementById("userNameLabel").textContent = currentUser;
+      if (mySeat !== null) {
+        seats[mySeat] = currentUser;
+        renderSeats();
+      }
+      alert("تم حفظ الاسم.");
+    }
+
+    function switchTab(tab) {
+      const isRoom = tab === "room";
+      document.getElementById("roomScreen").classList.toggle("active", isRoom);
+      document.getElementById("accountScreen").classList.toggle("active", !isRoom);
+      document.getElementById("tabRoom").classList.toggle("active", isRoom);
+      document.getElementById("tabAccount").classList.toggle("active", !isRoom);
+      document.getElementById("topTitle").textContent = isRoom ? "الغرفة الصوتية الرئيسية" : "إعدادات الحساب";
+    }
+
+    renderSeats();
+  </script>
+</body>
+</html>
