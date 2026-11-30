@@ -3,61 +3,328 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>غرفة صوتية - 8 مقاعد</title>
+  <title>غرفة صوتية - Hopi Voice</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f1219; color: #f3f4f6; padding-bottom: 74px; }
-    header { background: #181d29; padding: 14px 16px; border-bottom: 1px solid #262e40; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .sync-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #93c5fd; white-space: nowrap; }
+    body { margin: 0; background: #0f1219; color: #f3f4f6; padding-bottom: 82px; overflow-x: hidden; }
+
+    /* شريط الفائزين العلوي */
+    .winner-ticker {
+      background: linear-gradient(90deg, #78350f, #b45309, #92400e);
+      color: #fef3c7;
+      border-bottom: 1px solid #f59e0b;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .winner-track {
+      display: inline-block;
+      padding-right: 100%;
+      animation: tickerMove 14s linear infinite;
+    }
+    @keyframes tickerMove {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(100%); }
+    }
+
+    header {
+      background: #181d29;
+      padding: 12px 14px;
+      border-bottom: 1px solid #262e40;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .header-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .coins-pill {
+      background: #2b2108;
+      border: 1px solid #eab308;
+      color: #fde047;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
     .sync-badge.live { background: #13281d; color: #4ade80; }
-    .screen { display: none; padding: 16px; }
+
+    /* شريط دخول الغرفة */
+    .entry-banner {
+      display: none;
+      margin: 10px 14px 0;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #172554, #1e1b4b);
+      border: 1px solid #60a5fa;
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .entry-banner.show { display: block; animation: popIn 0.25s ease; }
+
+    /* تأثير طشت النقود عند الفوز */
+    .money-tub-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 13, 20, 0.72);
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .money-tub-overlay.show { display: flex; }
+    .money-tub-box {
+      width: 100%;
+      max-width: 360px;
+      background: radial-gradient(circle at top, #422006, #18181b 75%);
+      border: 2px solid #facc15;
+      border-radius: 20px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 0 35px rgba(250, 204, 21, 0.35);
+      animation: popIn 0.28s ease;
+    }
+    .tub-visual {
+      font-size: 54px;
+      line-height: 1.1;
+      margin: 6px 0 10px;
+      animation: tubBounce 0.7s ease infinite alternate;
+    }
+    @keyframes tubBounce {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(-7px) scale(1.06); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .screen { display: none; padding: 14px; }
     .screen.active { display: block; }
-    .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-    .seat { background: #1b2232; border: 1px solid #2c364d; border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer; transition: 0.15s; }
+
+    .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    .seat {
+      background: #1b2232;
+      border: 1px solid #2c364d;
+      border-radius: 12px;
+      padding: 10px 5px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+    }
     .seat:hover { border-color: #4b5563; }
     .seat.taken { border-color: #22c55e; background: #13281d; }
-    .seat-num { font-size: 12px; color: #9ca3af; }
-    .seat-name { font-size: 13px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .voice-status { font-size: 12px; color: #93c5fd; background: #161d2e; border: 1px solid #25304a; padding: 8px 12px; border-radius: 10px; margin-bottom: 12px; }
-    .chat-box { background: #161b26; border: 1px solid #252e42; border-radius: 12px; height: 210px; padding: 12px; overflow-y: auto; margin-bottom: 10px; }
-    .msg { background: #21293b; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; word-break: break-word; }
-    .chat-form { display: flex; gap: 8px; }
-    input { flex: 1; background: #1b2232; color: #fff; border: 1px solid #2e3952; border-radius: 10px; padding: 10px 12px; }
-    button { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    .seat-num { font-size: 11px; color: #9ca3af; }
+    .seat-name { font-size: 12px; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .seat-badges { font-size: 10px; color: #fbbf24; margin-top: 2px; min-height: 14px; }
+
+    .voice-status {
+      font-size: 12px;
+      color: #93c5fd;
+      background: #161d2e;
+      border: 1px solid #25304a;
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .gift-banner {
+      display: none;
+      background: linear-gradient(135deg, #3b0764, #1e1b4b);
+      border: 1px solid #c084fc;
+      color: #fae8ff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .gift-banner.show { display: block; animation: popIn 0.25s ease; }
+    .gift-banner.premium-fx {
+      border-color: #facc15;
+      background: linear-gradient(135deg, #701a75, #78350f, #1e1b4b);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+    }
+
+    .gifts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 10px; }
+    .gift-btn {
+      background: #1e2538;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      color: #fff;
+      font-size: 11px;
+    }
+    .gift-btn.selected { border-color: #c084fc; background: #311d4a; }
+    .gift-btn.premium { border-color: #eab308; background: #2c2008; }
+    .gift-btn.premium.selected { border-color: #fde047; background: #4a3105; }
+    .gift-icon { font-size: 19px; display: block; margin-bottom: 2px; }
+
+    .chat-box {
+      background: #161b26;
+      border: 1px solid #252e42;
+      border-radius: 12px;
+      height: 190px;
+      padding: 10px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .msg { background: #21293b; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; word-break: break-word; }
+    .msg.gift-msg { background: #2c1d42; border: 1px solid #6b21a8; color: #f5d0fe; }
+    .msg.win-msg { background: #2d1f07; border: 1px solid #d97706; color: #fef08a; }
+    .msg.entry-msg { background: #162238; border: 1px solid #1d4ed8; color: #bfdbfe; font-size: 12px; }
+
+    .chat-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select {
+      flex: 1;
+      min-width: 120px;
+      background: #1b2232;
+      color: #fff;
+      border: 1px solid #2e3952;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+    }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .controls { display: flex; gap: 7px; margin: 8px 0 10px; flex-wrap: wrap; }
     .btn-mute { background: #374151; }
     .btn-mute.active { background: #dc2626; }
     .btn-list { background: #0f766e; }
-    .btn-ban { background: #991b1b; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .btn-unban { background: #166534; padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #161b26; border-top: 1px solid #262e40; display: grid; grid-template-columns: repeat(3, 1fr); }
-    .nav-btn { background: transparent; border-radius: 0; padding: 14px 6px; color: #9ca3af; font-size: 13px; }
+    .btn-gift { background: #7e22ce; }
+    .btn-gold { background: #b45309; }
+    .btn-mod { background: #b45309; padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-ban { background: #991b1b; padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-unban { background: #166534; padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+
+    .game-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .game-tab-btn { background: #1e2538; color: #cbd5e1; border: 1px solid #334155; }
+    .game-tab-btn.active { background: #92400e; border-color: #f59e0b; color: #fff; }
+    .slot-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .slot-cell {
+      background: #121722;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 6px;
+      text-align: center;
+      font-size: 24px;
+    }
+    .game-result {
+      background: #131a29;
+      border: 1px solid #293548;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-top: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #161b26;
+      border-top: 1px solid #262e40;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    .nav-btn { background: transparent; border-radius: 0; padding: 13px 4px; color: #9ca3af; font-size: 12px; }
     .nav-btn.active { color: #fff; background: #1e2638; }
-    .card { background: #181d29; border: 1px solid #262e40; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #242c3d; gap: 8px; }
+
+    .card { background: #181d29; border: 1px solid #262e40; border-radius: 12px; padding: 13px; margin-bottom: 11px; }
+    .user-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #242c3d; gap: 8px; flex-wrap: wrap; }
     .user-row:last-child { border-bottom: none; }
-    .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #243047; color: #cbd5e1; margin-right: 6px; }
+    .tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #243047; color: #cbd5e1; margin-right: 4px; }
+    .tag.mod { background: #452708; color: #fcd34d; }
+    .tag.owner { background: #4c1d95; color: #f5d0fe; }
     .tag.banned { background: #451a1a; color: #fca5a5; }
+    .row-actions { display: flex; gap: 5px; flex-wrap: wrap; }
   </style>
 </head>
 <body>
+  <div class="winner-ticker">
+    <div id="winnerTickerText" class="winner-track">🏆 شريط الفائزين: بانتظار أبطال كاك بوت وكيلو بترا والمحظوظ داخل الغرفة...</div>
+  </div>
+
   <header>
     <span id="topTitle">الغرفة الصوتية الرئيسية</span>
-    <span id="syncStatus" class="sync-badge">جاري الاتصال...</span>
+    <div class="header-meta">
+      <span id="headerCoins" class="coins-pill">🪙 0</span>
+      <span id="syncStatus" class="sync-badge">جاري الاتصال...</span>
+    </div>
   </header>
 
+  <div id="entryBanner" class="entry-banner"></div>
+
+  <div id="moneyTubOverlay" class="money-tub-overlay" onclick="closeMoneyTub()">
+    <div class="money-tub-box" onclick="event.stopPropagation()">
+      <div style="font-size:12px; color:#fde68a; font-weight:700;">🎉 مبروك الفوز 🎉</div>
+      <div class="tub-visual">🪙🪣💰</div>
+      <div id="moneyTubWinner" style="font-size:17px; font-weight:800; color:#fff; margin-bottom:4px;"></div>
+      <div id="moneyTubAmount" style="font-size:15px; font-weight:700; color:#facc15; margin-bottom:12px;"></div>
+      <button class="btn-gold" onclick="closeMoneyTub()">استلام الجائزة</button>
+    </div>
+  </div>
+
+  <!-- شاشة الغرفة -->
   <section id="roomScreen" class="screen active">
     <div class="seats-grid" id="seatsGrid"></div>
     <div id="voiceStatus" class="voice-status">الصوت المباشر: جاهز — اجلس على مقعد لتفعيل البث الصوتي مع الجالسين.</div>
+    <div id="giftBanner" class="gift-banner"></div>
 
     <div class="controls">
       <button id="muteBtn" class="btn-mute" onclick="toggleMute()">المايك: مفعل</button>
       <button onclick="leaveSeat()">نزول من المقعد</button>
       <button class="btn-list" onclick="switchTab('list')">القائمة والحظر</button>
+      <button class="btn-gold" onclick="switchTab('games')">الألعاب</button>
     </div>
 
-    <h3 style="margin: 16px 0 8px; font-size: 15px;">الدردشة النصية</h3>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong style="font-size:13px;">هدايا المحظوظ والهدايا القيّمة</strong>
+        <span style="font-size:12px; color:#fde047;">رصيدك: <span id="coinsBalance">0</span></span>
+      </div>
+      <div id="giftEffectNote" style="font-size:11px; color:#d8b4fe; margin-bottom:6px;">اختر هدية محظوظ أو هدية قيّمة لتفعيل التأثير البصري.</div>
+
+      <div class="gifts-grid" id="giftsGrid"></div>
+
+      <div class="chat-form">
+        <select id="giftTargetSelect"></select>
+        <button class="btn-gift" onclick="sendGift()">إرسال الهدية</button>
+      </div>
+    </div>
+
+    <h3 style="margin: 12px 0 6px; font-size: 14px;">الدردشة النصية</h3>
     <div class="chat-box" id="chatBox">
       <div class="msg">أهلاً بك في الغرفة. اضغط على أي مقعد للجلوس وطلب الميكروفون.</div>
     </div>
@@ -67,545 +334,84 @@
     </form>
   </section>
 
+  <!-- شاشة الألعاب -->
+  <section id="gamesScreen" class="screen">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:14px;">مركز ألعاب الغرفة</strong>
+        <span style="font-size:12px; color:#fde047;">الكوينزات: <span id="gamesCoinsLabel">0</span></span>
+      </div>
+
+      <div class="game-tabs">
+        <button id="gTabKak" class="game-tab-btn active" onclick="selectGame('kak')">كاك بوت</button>
+        <button id="gTabCleo" class="game-tab-btn" onclick="selectGame('cleo')">كيلو بترا</button>
+        <button id="gTabLucky" class="game-tab-btn" onclick="selectGame('lucky')">المحظوظ</button>
+      </div>
+
+      <div class="chat-form" style="margin-bottom:8px;">
+        <select id="betAmountSelect">
+          <option value="50">رهان: 50 كوينز</option>
+          <option value="100" selected>رهان: 100 كوينز</option>
+          <option value="250">رهان: 250 كوينز</option>
+          <option value="500">رهان: 500 كوينز</option>
+          <option value="1000">رهان: 1000 كوينز</option>
+        </select>
+        <select id="choiceSelect">
+          <option value="1">خانة / رمز 1</option>
+          <option value="2">خانة / رمز 2</option>
+          <option value="3">خانة / رمز 3</option>
+        </select>
+      </div>
+
+      <div class="slot-strip">
+        <div id="reel1" class="slot-cell">🎲</div>
+        <div id="reel2" class="slot-cell">🏺</div>
+        <div id="reel3" class="slot-cell">🍀</div>
+      </div>
+
+      <button id="playGameBtn" class="btn-gold" style="width:100%; padding:11px;" onclick="playCurrentGame()">العب الآن</button>
+      <div id="gameResultBox" class="game-result">اختر اللعبة والرهان ثم اضغط "العب الآن". عند الفوز يظهر طشت النقود وشريط الفائزين!</div>
+    </div>
+  </section>
+
+  <!-- شاشة القائمة والإشراف والحظر والشحن -->
   <section id="listScreen" class="screen">
     <div class="card">
-      <h3 style="margin: 0 0 10px; font-size: 15px;">قائمة المتواجدين في الغرفة</h3>
+      <h3 style="margin: 0 0 8px; font-size: 14px;">شحن كوينزات لحساب / آيدي (أدمن أو وكيل شحن)</h3>
+      <div class="chat-form" style="margin-bottom:8px;">
+        <input id="rechargeIdInput" placeholder="اسم المستخدم أو المعرف (ID)..." />
+        <input id="rechargeAmountInput" type="number" min="1" placeholder="عدد الكوينزات..." />
+      </div>
+      <div class="row-actions">
+        <button class="btn-gold" onclick="rechargeTargetAccount()">شحن الحساب</button>
+        <button id="openOwnerBalanceBtn" class="btn-list" onclick="refillOwnerUnlimitedCoins()">تعبئة رصيد المالك المفتوح</button>
+      </div>
+      <div id="rechargeNote" style="font-size:11px; color:#93c5fd; margin-top:6px;">
+        الحسابات الجديدة تبدأ برصيد 0 ولا يدخل بها رصيد تلقائياً إلا عبر الشحن من المالك أو وكيل الشحن.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin: 0 0 8px; font-size: 14px;">حظر مستخدم بالاسم</h3>
+      <div class="chat-form">
+        <input id="banNameInput" placeholder="اكتب اسم المستخدم المراد حظره..." />
+        <button class="btn-ban" onclick="banByInput()">حظر</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin: 0 0 8px; font-size: 14px;">المتواجدون والإشراف والشحن</h3>
       <div id="presenceList"></div>
     </div>
 
     <div class="card">
-      <h3 style="margin: 0 0 10px; font-size: 15px;">قائمة المحظورين</h3>
+      <h3 style="margin: 0 0 8px; font-size: 14px;">قائمة المحظورين</h3>
       <div id="bannedList"></div>
     </div>
   </section>
 
+  <!-- شاشة الحساب -->
   <section id="accountScreen" class="screen">
     <div class="card">
-      <div><strong>الاسم:</strong> <span id="userNameLabel">جمال</span></div>
-      <div style="margin-top: 6px;"><strong>المعرف (ID):</strong> <span id="userIdLabel"></span></div>
-      <div style="margin-top: 6px;"><strong>الحالة:</strong> <span id="banStateLabel">مسموح</span></div>
-    </div>
-    <div class="card">
-      <label style="display:block; margin-bottom:8px;">تغيير اسم العرض:</label>
-      <div class="chat-form">
-        <input id="nameInput" placeholder="اسمك في الغرفة" />
-        <button onclick="saveName()">حفظ</button>
-      </div>
-    </div>
-  </section>
-
-  <div id="remoteAudioContainer" style="display:none;"></div>
-
-  <nav class="bottom-nav">
-    <button id="tabRoom" class="nav-btn active" onclick="switchTab('room')">الغرفة</button>
-    <button id="tabList" class="nav-btn" onclick="switchTab('list')">القائمة</button>
-    <button id="tabAccount" class="nav-btn" onclick="switchTab('account')">الحساب</button>
-  </nav>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    const SUPABASE_URL = "https://xlzjqwpmpupxcwpjkhzn.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_SxXnu4xX0haVfoAHWIgeig_ZHNPzwOf";
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const peerId = localStorage.getItem("hopi_peer_id") || ("u_" + Math.random().toString(36).slice(2, 9));
-    localStorage.setItem("hopi_peer_id", peerId);
-    document.getElementById("userIdLabel").textContent = peerId;
-
-    let currentUser = localStorage.getItem("hopi_user_name") || "جمال";
-    document.getElementById("userNameLabel").textContent = currentUser;
-
-    let bannedUsers = JSON.parse(localStorage.getItem("hopi_banned_users") || "[]");
-    let mySeat = null;
-    let isMuted = false;
-    let localStream = null;
-    let seats = Array(8).fill(null);
-    let onlineMembers = {};
-    const peerConnections = {};
-    const rtcConfig = {
-      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
-    };
-
-    const roomChannel = supabaseClient.channel("hopi-voice-live", {
-      config: { presence: { key: peerId } }
-    });
-
-    function isUserBanned(name) {
-      return bannedUsers.includes(name);
-    }
-
-    function saveBannedUsers() {
-      localStorage.setItem("hopi_banned_users", JSON.stringify(bannedUsers));
-      roomChannel.send({
-        type: "broadcast",
-        event: "ban-sync",
-        payload: { bannedUsers }
-      });
-      updateBanUI();
-      renderPresenceAndBans();
-    }
-
-    function updateBanUI() {
-      const bannedMe = isUserBanned(currentUser);
-      document.getElementById("banStateLabel").textContent = bannedMe ? "محظور" : "مسموح";
-      document.getElementById("msgInput").disabled = bannedMe;
-      document.getElementById("sendBtn").disabled = bannedMe;
-      if (bannedMe && mySeat !== null) {
-        leaveSeat();
-      }
-    }
-
-    function setVoiceStatus(text) {
-      document.getElementById("voiceStatus").textContent = "الصوت المباشر: " + text;
-    }
-
-    function setSyncBadge(text, isLive = false) {
-      const badge = document.getElementById("syncStatus");
-      badge.textContent = text;
-      badge.classList.toggle("live", isLive);
-    }
-
-    function renderSeats() {
-      const grid = document.getElementById("seatsGrid");
-      grid.innerHTML = "";
-      mySeat = null;
-
-      seats.forEach((occupant, idx) => {
-        if (occupant === currentUser) {
-          mySeat = idx;
-        }
-        const div = document.createElement("div");
-        div.className = "seat" + (occupant ? " taken" : "");
-        div.innerHTML = `<div class="seat-num">مقعد ${idx + 1}</div><div class="seat-name">${occupant || "فارغ"}</div>`;
-        div.onclick = () => takeSeat(idx);
-        grid.appendChild(div);
-      });
-    }
-
-    function renderMessages(messagesList) {
-      const box = document.getElementById("chatBox");
-      box.innerHTML = `<div class="msg">أهلاً بك في الغرفة. اضغط على أي مقعد للجلوس وطلب الميكروفون.</div>`;
-
-      (messagesList || []).forEach(row => {
-        const sender = row.sender_name || row.user_name || "مستخدم";
-        if (isUserBanned(sender)) return;
-        const content = row.content || row.message || row.text || "";
-        const div = document.createElement("div");
-        div.className = "msg";
-        div.textContent = `${sender}: ${content}`;
-        box.appendChild(div);
-      });
-
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function renderPresenceAndBans() {
-      const presenceEl = document.getElementById("presenceList");
-      const bannedEl = document.getElementById("bannedList");
-      const entries = Object.entries(onlineMembers);
-
-      if (entries.length === 0) {
-        presenceEl.innerHTML = `<div style="color:#9ca3af; font-size:13px;">لا يوجد أعضاء مسجلون حالياً.</div>`;
-      } else {
-        presenceEl.innerHTML = "";
-        entries.forEach(([id, info]) => {
-          const name = info.name || "مستخدم";
-          const seatLabel = info.seat !== null && info.seat !== undefined ? `مقعد ${info.seat + 1}` : "مستمع";
-          const banned = isUserBanned(name);
-          const row = document.createElement("div");
-          row.className = "user-row";
-
-          const left = document.createElement("div");
-          left.innerHTML = `<strong>${name}</strong> <span class="tag">${seatLabel}</span>${banned ? `<span class="tag banned">محظور</span>` : ""}`;
-
-          row.appendChild(left);
-
-          if (id !== peerId) {
-            const actionBtn = document.createElement("button");
-            actionBtn.className = banned ? "btn-unban" : "btn-ban";
-            actionBtn.textContent = banned ? "فك الحظر" : "حظر";
-            actionBtn.onclick = () => toggleBanUser(name);
-            row.appendChild(actionBtn);
-          }
-
-          presenceEl.appendChild(row);
-        });
-      }
-
-      if (bannedUsers.length === 0) {
-        bannedEl.innerHTML = `<div style="color:#9ca3af; font-size:13px;">لا يوجد مستخدمون محظورون.</div>`;
-      } else {
-        bannedEl.innerHTML = "";
-        bannedUsers.forEach(name => {
-          const row = document.createElement("div");
-          row.className = "user-row";
-          row.innerHTML = `<span>${name} <span class="tag banned">محظور</span></span>`;
-          const btn = document.createElement("button");
-          btn.className = "btn-unban";
-          btn.textContent = "فك الحظر";
-          btn.onclick = () => toggleBanUser(name);
-          row.appendChild(btn);
-          bannedEl.appendChild(row);
-        });
-      }
-    }
-
-    function toggleBanUser(name) {
-      if (!name || name === currentUser) return;
-      if (isUserBanned(name)) {
-        bannedUsers = bannedUsers.filter(u => u !== name);
-      } else {
-        bannedUsers.push(name);
-        seats = seats.map(occ => (occ === name ? null : occ));
-        renderSeats();
-      }
-      saveBannedUsers();
-      loadMessagesFromCloud();
-    }
-
-    async function syncPresenceState() {
-      await roomChannel.track({
-        name: currentUser,
-        seat: mySeat,
-        muted: isMuted
-      });
-    }
-
-    function createPeerConnection(remoteId) {
-      if (peerConnections[remoteId]) return peerConnections[remoteId];
-      const pc = new RTCPeerConnection(rtcConfig);
-
-      if (localStream) {
-        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-      }
-
-      pc.onicecandidate = (event) => {
-        if (event.candidate) {
-          roomChannel.send({
-            type: "broadcast",
-            event: "webrtc-signal",
-            payload: {
-              from: peerId,
-              to: remoteId,
-              candidate: event.candidate
-            }
-          });
-        }
-      };
-
-      pc.ontrack = (event) => {
-        let audioEl = document.getElementById("audio_" + remoteId);
-        if (!audioEl) {
-          audioEl = document.createElement("audio");
-          audioEl.id = "audio_" + remoteId;
-          audioEl.autoplay = true;
-          audioEl.playsInline = true;
-          document.getElementById("remoteAudioContainer").appendChild(audioEl);
-        }
-        audioEl.srcObject = event.streams[0];
-        setVoiceStatus("متصل صوتياً مع الجالسين في الغرفة.");
-      };
-
-      peerConnections[remoteId] = pc;
-      return pc;
-    }
-
-    async function startVoiceWithPeers() {
-      if (!localStream || mySeat === null) return;
-      const seatedPeers = Object.entries(onlineMembers).filter(
-        ([id, info]) => id !== peerId && info.seat !== null && info.seat !== undefined && !isUserBanned(info.name)
-      );
-
-      for (const [remoteId] of seatedPeers) {
-        const pc = createPeerConnection(remoteId);
-        const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        await roomChannel.send({
-          type: "broadcast",
-          event: "webrtc-signal",
-          payload: {
-            from: peerId,
-            to: remoteId,
-            offer
-          }
-        });
-      }
-      setVoiceStatus("الميكروفون نشط على المقعد " + (mySeat + 1));
-    }
-
-    function stopLocalVoice() {
-      if (localStream) {
-        localStream.getTracks().forEach(track => track.stop());
-        localStream = null;
-      }
-      Object.keys(peerConnections).forEach(id => {
-        peerConnections[id].close();
-        delete peerConnections[id];
-        const audioEl = document.getElementById("audio_" + id);
-        if (audioEl) audioEl.remove();
-      });
-      setVoiceStatus("متوقف — اجلس على مقعد لتفعيل البث الصوتي.");
-    }
-
-    async function loadSeatsFromCloud() {
-      const { data, error } = await supabaseClient
-        .from("seats")
-        .select("*")
-        .order("seat_number", { ascending: true });
-
-      if (error) {
-        console.error("Seats load error:", error);
-        setSyncBadge("خطأ بالمقاعد", false);
-        return;
-      }
-
-      const nextSeats = Array(8).fill(null);
-      (data || []).forEach(row => {
-        const seatIdx = Number(row.seat_number) - 1;
-        if (seatIdx >= 0 && seatIdx < 8) {
-          const occupant = row.user_name || row.occupant_name || null;
-          nextSeats[seatIdx] = occupant && !isUserBanned(occupant) ? occupant : null;
-        }
-      });
-
-      seats = nextSeats;
-      renderSeats();
-      setSyncBadge("متصل لحظياً", true);
-    }
-
-    async function loadMessagesFromCloud() {
-      const { data, error } = await supabaseClient
-        .from("messages")
-        .select("*")
-        .order("id", { ascending: true });
-
-      if (error) {
-        console.error("Messages load error:", error);
-        return;
-      }
-
-      renderMessages(data);
-      setSyncBadge("متصل لحظياً", true);
-    }
-
-    async function saveSeatRow(seatIndex, occupantName) {
-      const seatNumber = seatIndex + 1;
-      const payload = {
-        seat_number: seatNumber,
-        user_name: occupantName,
-        mic_muted: isMuted
-      };
-
-      const { error: updateError } = await supabaseClient
-        .from("seats")
-        .update(payload)
-        .eq("seat_number", seatNumber);
-
-      if (updateError) {
-        await supabaseClient
-          .from("seats")
-          .upsert(payload, { onConflict: "seat_number" });
-      }
-    }
-
-    async function takeSeat(idx) {
-      if (isUserBanned(currentUser)) {
-        alert("حسابك محظور من الجلوس على المقاعد.");
-        return;
-      }
-      if (seats[idx] && seats[idx] !== currentUser) {
-        alert("هذا المقعد مشغول حالياً.");
-        return;
-      }
-
-      try {
-        if (!localStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        }
-
-        const previousSeat = mySeat;
-        if (previousSeat !== null && previousSeat !== idx) {
-          seats[previousSeat] = null;
-          await saveSeatRow(previousSeat, null);
-        }
-
-        seats[idx] = currentUser;
-        mySeat = idx;
-        applyMuteState();
-        renderSeats();
-        await saveSeatRow(idx, currentUser);
-        await syncPresenceState();
-        await startVoiceWithPeers();
-      } catch (err) {
-        alert("تعذر الوصول للميكروفون. تأكد من فتح الصفحة عبر رابط HTTPS ومنح الإذن.");
-      }
-    }
-
-    async function leaveSeat() {
-      if (mySeat !== null) {
-        const seatToFree = mySeat;
-        seats[seatToFree] = null;
-        mySeat = null;
-        renderSeats();
-        await saveSeatRow(seatToFree, null);
-        stopLocalVoice();
-        await syncPresenceState();
-      }
-    }
-
-    function toggleMute() {
-      isMuted = !isMuted;
-      applyMuteState();
-      if (mySeat !== null) {
-        saveSeatRow(mySeat, currentUser);
-        syncPresenceState();
-      }
-    }
-
-    function applyMuteState() {
-      const btn = document.getElementById("muteBtn");
-      if (localStream) {
-        localStream.getAudioTracks().forEach(track => track.enabled = !isMuted);
-      }
-      btn.textContent = isMuted ? "المايك: مكتوم" : "المايك: مفعل";
-      btn.classList.toggle("active", isMuted);
-    }
-
-    async function sendMsg(e) {
-      e.preventDefault();
-      if (isUserBanned(currentUser)) {
-        alert("أنت محظور من إرسال الرسائل.");
-        return;
-      }
-      const input = document.getElementById("msgInput");
-      const btn = document.getElementById("sendBtn");
-      const text = input.value.trim();
-      if (!text) return;
-
-      btn.disabled = true;
-      const { error } = await supabaseClient
-        .from("messages")
-        .insert([{ sender_name: currentUser, content: text }]);
-      btn.disabled = false;
-
-      if (error) {
-        console.error("Send message error:", error);
-        alert("تعذر إرسال الرسالة إلى قاعدة البيانات.");
-        return;
-      }
-
-      input.value = "";
-      await loadMessagesFromCloud();
-    }
-
-    async function saveName() {
-      const val = document.getElementById("nameInput").value.trim();
-      if (!val) return;
-      const oldName = currentUser;
-      currentUser = val;
-      localStorage.setItem("hopi_user_name", currentUser);
-      document.getElementById("userNameLabel").textContent = currentUser;
-      document.getElementById("nameInput").value = "";
-      updateBanUI();
-
-      if (mySeat !== null || seats.includes(oldName)) {
-        const targetIdx = mySeat !== null ? mySeat : seats.indexOf(oldName);
-        if (targetIdx !== -1) {
-          seats[targetIdx] = currentUser;
-          mySeat = targetIdx;
-          renderSeats();
-          await saveSeatRow(targetIdx, currentUser);
-        }
-      }
-      await syncPresenceState();
-      alert("تم حفظ الاسم.");
-    }
-
-    function switchTab(tab) {
-      document.getElementById("roomScreen").classList.toggle("active", tab === "room");
-      document.getElementById("listScreen").classList.toggle("active", tab === "list");
-      document.getElementById("accountScreen").classList.toggle("active", tab === "account");
-
-      document.getElementById("tabRoom").classList.toggle("active", tab === "room");
-      document.getElementById("tabList").classList.toggle("active", tab === "list");
-      document.getElementById("tabAccount").classList.toggle("active", tab === "account");
-
-      const titles = {
-        room: "الغرفة الصوتية الرئيسية",
-        list: "القائمة والحظر",
-        account: "إعدادات الحساب"
-      };
-      document.getElementById("topTitle").textContent = titles[tab] || "الغرفة الصوتية الرئيسية";
-      if (tab === "list") renderPresenceAndBans();
-    }
-
-    roomChannel
-      .on("presence", { event: "sync" }, () => {
-        const state = roomChannel.presenceState();
-        const nextMembers = {};
-        Object.entries(state).forEach(([id, metas]) => {
-          if (metas && metas.length > 0) {
-            nextMembers[id] = metas[0];
-          }
-        });
-        onlineMembers = nextMembers;
-        renderPresenceAndBans();
-      })
-      .on("broadcast", { event: "ban-sync" }, ({ payload }) => {
-        if (payload && Array.isArray(payload.bannedUsers)) {
-          bannedUsers = payload.bannedUsers;
-          localStorage.setItem("hopi_banned_users", JSON.stringify(bannedUsers));
-          updateBanUI();
-          loadSeatsFromCloud();
-          loadMessagesFromCloud();
-          renderPresenceAndBans();
-        }
-      })
-      .on("broadcast", { event: "webrtc-signal" }, async ({ payload }) => {
-        if (!payload || payload.to !== peerId) return;
-        const senderId = payload.from;
-        const pc = createPeerConnection(senderId);
-
-        if (payload.offer) {
-          await pc.setRemoteDescription(new RTCSessionDescription(payload.offer));
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          await roomChannel.send({
-            type: "broadcast",
-            event: "webrtc-signal",
-            payload: {
-              from: peerId,
-              to: senderId,
-              answer
-            }
-          });
-        } else if (payload.answer) {
-          await pc.setRemoteDescription(new RTCSessionDescription(payload.answer));
-        } else if (payload.candidate) {
-          try {
-            await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));
-          } catch (e) {
-            console.warn("ICE candidate error:", e);
-          }
-        }
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "seats" }, () => {
-        loadSeatsFromCloud();
-      })
-      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
-        loadMessagesFromCloud();
-      })
-      .subscribe(async (status) => {
-        if (status === "SUBSCRIBED") {
-          setSyncBadge("متصل لحظياً", true);
-          await syncPresenceState();
-        }
-      });
-
-    updateBanUI();
-    renderSeats();
-    loadSeatsFromCloud();
-    loadMessagesFromCloud();
-  </script>
-</body>
-</html>
+      <div><strong>الاسم:</strong> <span id="userNameLabel"></span></div>
+      <div style
