@@ -7,19 +7,23 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #0f1219; color: #f3f4f6; padding-bottom: 72px; }
-    header { background: #181d29; padding: 14px 16px; border-bottom: 1px solid #262e40; font-weight: 700; }
+    header { background: #181d29; padding: 14px 16px; border-bottom: 1px solid #262e40; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    .sync-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #1e293b; color: #93c5fd; }
+    .sync-badge.live { background: #13281d; color: #4ade80; }
     .screen { display: none; padding: 16px; }
     .screen.active { display: block; }
     .seats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-    .seat { background: #1b2232; border: 1px solid #2c364d; border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer; }
+    .seat { background: #1b2232; border: 1px solid #2c364d; border-radius: 12px; padding: 12px 6px; text-align: center; cursor: pointer; transition: 0.15s; }
+    .seat:hover { border-color: #4b5563; }
     .seat.taken { border-color: #22c55e; background: #13281d; }
     .seat-num { font-size: 12px; color: #9ca3af; }
     .seat-name { font-size: 13px; font-weight: 600; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chat-box { background: #161b26; border: 1px solid #252e42; border-radius: 12px; height: 220px; padding: 12px; overflow-y: auto; margin-bottom: 10px; }
-    .msg { background: #21293b; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; }
+    .msg { background: #21293b; padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; font-size: 14px; word-break: break-word; }
     .chat-form { display: flex; gap: 8px; }
     input { flex: 1; background: #1b2232; color: #fff; border: 1px solid #2e3952; border-radius: 10px; padding: 10px 12px; }
     button { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .controls { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .btn-mute { background: #374151; }
     .btn-mute.active { background: #dc2626; }
@@ -30,7 +34,10 @@
   </style>
 </head>
 <body>
-  <header id="topTitle">الغرفة الصوتية الرئيسية</header>
+  <header>
+    <span id="topTitle">الغرفة الصوتية الرئيسية</span>
+    <span id="syncStatus" class="sync-badge">جاري الاتصال...</span>
+  </header>
 
   <section id="roomScreen" class="screen active">
     <div class="seats-grid" id="seatsGrid"></div>
@@ -46,7 +53,7 @@
     </div>
     <form class="chat-form" onsubmit="sendMsg(event)">
       <input id="msgInput" placeholder="اكتب رسالة..." required />
-      <button type="submit">إرسال</button>
+      <button id="sendBtn" type="submit">إرسال</button>
     </form>
   </section>
 
@@ -69,17 +76,33 @@
     <button id="tabAccount" class="nav-btn" onclick="switchTab('account')">الحساب</button>
   </nav>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://xlzjqwpmpupxcwpjkhzn.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_SxXnu4xX0haVfoAHWIgeig_ZHNPzwOf";
+    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
     let currentUser = "جمال";
-    let mySeat = null;
+    let mySeat = null; // فهرس المقعد من 0 إلى 7
     let isMuted = false;
     let localStream = null;
-    const seats = Array(8).fill(null);
+    let seats = Array(8).fill(null);
+
+    function setSyncBadge(text, isLive = false) {
+      const badge = document.getElementById("syncStatus");
+      badge.textContent = text;
+      badge.classList.toggle("live", isLive);
+    }
 
     function renderSeats() {
       const grid = document.getElementById("seatsGrid");
       grid.innerHTML = "";
+      mySeat = null;
+
       seats.forEach((occupant, idx) => {
+        if (occupant === currentUser) {
+          mySeat = idx;
+        }
         const div = document.createElement("div");
         div.className = "seat" + (occupant ? " taken" : "");
         div.innerHTML = `<div class="seat-num">مقعد ${idx + 1}</div><div class="seat-name">${occupant || "فارغ"}</div>`;
@@ -88,36 +111,125 @@
       });
     }
 
+    function renderMessages(messagesList) {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = `<div class="msg">أهلاً بك في الغرفة. اضغط على أي مقعد للجلوس وطلب الميكروفون.</div>`;
+
+      (messagesList || []).forEach(row => {
+        const div = document.createElement("div");
+        div.className = "msg";
+        const sender = row.sender_name || row.user_name || "مستخدم";
+        const content = row.content || row.message || row.text || "";
+        div.textContent = `${sender}: ${content}`;
+        box.appendChild(div);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function loadSeatsFromCloud() {
+      const { data, error } = await supabaseClient
+        .from("seats")
+        .select("*")
+        .order("seat_number", { ascending: true });
+
+      if (error) {
+        console.error("Seats load error:", error);
+        setSyncBadge("خطأ بالمقاعد", false);
+        return;
+      }
+
+      const nextSeats = Array(8).fill(null);
+      (data || []).forEach(row => {
+        const seatIdx = Number(row.seat_number) - 1;
+        if (seatIdx >= 0 && seatIdx < 8) {
+          nextSeats[seatIdx] = row.user_name || row.occupant_name || null;
+        }
+      });
+
+      seats = nextSeats;
+      renderSeats();
+      setSyncBadge("متصل لحظياً", true);
+    }
+
+    async function loadMessagesFromCloud() {
+      const { data, error } = await supabaseClient
+        .from("messages")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (error) {
+        console.error("Messages load error:", error);
+        return;
+      }
+
+      renderMessages(data);
+      setSyncBadge("متصل لحظياً", true);
+    }
+
+    async function saveSeatRow(seatIndex, occupantName) {
+      const seatNumber = seatIndex + 1;
+      const payload = {
+        seat_number: seatNumber,
+        user_name: occupantName,
+        mic_muted: isMuted
+      };
+
+      const { error: updateError } = await supabaseClient
+        .from("seats")
+        .update(payload)
+        .eq("seat_number", seatNumber);
+
+      if (updateError) {
+        await supabaseClient
+          .from("seats")
+          .upsert(payload, { onConflict: "seat_number" });
+      }
+    }
+
     async function takeSeat(idx) {
       if (seats[idx] && seats[idx] !== currentUser) {
         alert("هذا المقعد مشغول حالياً.");
         return;
       }
+
       try {
         if (!localStream && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         }
-        if (mySeat !== null) seats[mySeat] = null;
-        mySeat = idx;
+
+        const previousSeat = mySeat;
+        if (previousSeat !== null && previousSeat !== idx) {
+          seats[previousSeat] = null;
+          await saveSeatRow(previousSeat, null);
+        }
+
         seats[idx] = currentUser;
+        mySeat = idx;
         applyMuteState();
         renderSeats();
+        await saveSeatRow(idx, currentUser);
       } catch (err) {
         alert("تعذر الوصول للميكروفون. تأكد من فتح الصفحة عبر رابط HTTPS ومنح الإذن.");
       }
     }
 
-    function leaveSeat() {
+    async function leaveSeat() {
       if (mySeat !== null) {
-        seats[mySeat] = null;
+        const seatToFree = mySeat;
+        seats[seatToFree] = null;
         mySeat = null;
         renderSeats();
+        await saveSeatRow(seatToFree, null);
       }
     }
 
     function toggleMute() {
       isMuted = !isMuted;
       applyMuteState();
+      if (mySeat !== null) {
+        saveSeatRow(mySeat, currentUser);
+      }
     }
 
     function applyMuteState() {
@@ -129,28 +241,45 @@
       btn.classList.toggle("active", isMuted);
     }
 
-    function sendMsg(e) {
+    async function sendMsg(e) {
       e.preventDefault();
       const input = document.getElementById("msgInput");
+      const btn = document.getElementById("sendBtn");
       const text = input.value.trim();
       if (!text) return;
-      const box = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = "msg";
-      div.textContent = `${currentUser}: ${text}`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+
+      btn.disabled = true;
+      const { error } = await supabaseClient
+        .from("messages")
+        .insert([{ sender_name: currentUser, content: text }]);
+      btn.disabled = false;
+
+      if (error) {
+        console.error("Send message error:", error);
+        alert("تعذر إرسال الرسالة إلى قاعدة البيانات.");
+        return;
+      }
+
       input.value = "";
+      await loadMessagesFromCloud();
     }
 
-    function saveName() {
+    async function saveName() {
       const val = document.getElementById("nameInput").value.trim();
       if (!val) return;
+      const oldName = currentUser;
       currentUser = val;
       document.getElementById("userNameLabel").textContent = currentUser;
-      if (mySeat !== null) {
-        seats[mySeat] = currentUser;
-        renderSeats();
+      document.getElementById("nameInput").value = "";
+
+      if (mySeat !== null || seats.includes(oldName)) {
+        const targetIdx = mySeat !== null ? mySeat : seats.indexOf(oldName);
+        if (targetIdx !== -1) {
+          seats[targetIdx] = currentUser;
+          mySeat = targetIdx;
+          renderSeats();
+          await saveSeatRow(targetIdx, currentUser);
+        }
       }
       alert("تم حفظ الاسم.");
     }
@@ -164,7 +293,23 @@
       document.getElementById("topTitle").textContent = isRoom ? "الغرفة الصوتية الرئيسية" : "إعدادات الحساب";
     }
 
+    supabaseClient
+      .channel("hopi-voice-sync")
+      .on("postgres_changes", { event: "*", schema: "public", table: "seats" }, () => {
+        loadSeatsFromCloud();
+      })
+      .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, () => {
+        loadMessagesFromCloud();
+      })
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          setSyncBadge("متصل لحظياً", true);
+        }
+      });
+
     renderSeats();
+    loadSeatsFromCloud();
+    loadMessagesFromCloud();
   </script>
 </body>
 </html>
