@@ -6,18 +6,19 @@
   <title>Hopi Star - الغرف والحفلات</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #140f24; color: #fff; padding-bottom: 78px; overflow-x: hidden; }
+    body { margin: 0; background: #101614; color: #fff; padding-bottom: 84px; overflow-x: hidden; }
 
     .top-bar {
-      background: linear-gradient(90deg, #4c1d95, #7e22ce, #b45309);
+      background: linear-gradient(90deg, #133b2e, #1f5c45, #5a3e12);
       padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px solid #f59e0b;
+      border-bottom: 1px solid #eab308;
     }
-    .brand { font-weight: 800; font-size: 16px; color: #fef08a; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; color: #fef08a; }
+    .brand img { width: 28px; height: 28px; border-radius: 8px; object-fit: cover; border: 1px solid #facc15; background: #142620; }
     .pill-gold {
       background: rgba(24, 18, 5, 0.85);
       border: 1px solid #facc15;
@@ -38,400 +39,855 @@
     }
 
     .marquee-box {
-      background: linear-gradient(90deg, #1e1b4b, #312e81, #1e1b4b);
-      border-bottom: 1px solid #6366f1;
+      background: linear-gradient(90deg, #162b24, #224438, #162b24);
+      border-bottom: 1px solid #eab308;
       padding: 7px 12px;
       font-size: 12px;
-      color: #e0e7ff;
+      color: #fef9c3;
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .page { display: none; padding: 14px; }
     .page.active { display: block; }
 
-    .hero-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .hero-card {
-      background: linear-gradient(145deg, #2e1065, #1e1b4b);
-      border: 1px solid #a855f7;
-      border-radius: 14px;
-      padding: 10px 6px;
-      text-align: center;
-      cursor: pointer;
-    }
-    .hero-card.gold { background: linear-gradient(145deg, #78350f, #451a03); border-color: #facc15; }
-    .hero-card.pink { background: linear-gradient(145deg, #831843, #3b0764); border-color: #f472b6; }
-    .hero-card strong { display: block; font-size: 12px; margin-top: 4px; }
-
-    .room-banner-card {
-      background: linear-gradient(135deg, #451a03, #2e1065);
-      border: 1px solid #fbbf24;
+    /* قائمة الغرف الخارجية */
+    .rooms-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .room-card {
+      background: linear-gradient(135deg, #183129, #10201b);
+      border: 1px solid #d97706;
       border-radius: 16px;
       padding: 12px;
-      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
     }
-    .seats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
-    .seat {
-      background: #1c1630;
-      border: 1px solid #4c3b7a;
-      border-radius: 12px;
-      padding: 9px 4px;
-      text-align: center;
+    .room-card:active { transform: scale(0.99); }
+    .room-badge {
+      background: linear-gradient(90deg, #facc15, #d97706);
+      color: #111827;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+    .room-title { font-size: 15px; font-weight: 800; color: #fef08a; }
+    .room-meta { font-size: 11px; color: #cbd5e1; margin-top: 3px; }
+    .room-enter-btn {
+      background: linear-gradient(90deg, #facc15, #f59e0b);
+      color: #111827;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* داخل الغرفة */
+    .inside-room-view {
+      display: none;
+      background: linear-gradient(180deg, #2b1d12 0%, #1b1612 45%, #111b17 100%);
+      border: 1px solid #d97706;
+      border-radius: 18px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .inside-room-view.active { display: block; }
+
+    .inside-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(250, 204, 21, 0.25);
+      flex-wrap: wrap;
+    }
+    .inside-room-name { font-size: 14px; font-weight: 800; color: #fef08a; }
+    .inside-room-id { font-size: 11px; color: #fde68a; }
+
+    .seat-count-bar { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+    .seat-count-btn {
+      background: #172620;
+      color: #fef9c3;
+      border: 1px solid #a16207;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
     }
-    .seat.taken { background: #0f291e; border-color: #22c55e; }
-    .seat.speaking { box-shadow: 0 0 12px rgba(250, 204, 21, 0.7); border-color: #facc15; }
-    .seat-num { font-size: 10px; color: #cbd5e1; }
-    .seat-name { font-size: 12px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .seat-tag { font-size: 10px; color: #fde047; margin-top: 2px; min-height: 13px; }
+    .seat-count-btn.active { background: #eab308; color: #111827; border-color: #fde047; }
+
+    .seats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
+    .seat {
+      background: rgba(20, 24, 22, 0.85);
+      border: 1.5px solid #eab308;
+      border-radius: 50%;
+      aspect-ratio: 1 / 1;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+    }
+    .seat.taken { border-color: #22c55e; background: rgba(20, 56, 40, 0.9); }
+    .seat.locked { border-color: #ef4444; background: rgba(65, 20, 26, 0.9); }
+    .seat.muted { border-style: dashed; border-color: #f59e0b; }
+    .seat-num { font-size: 10px; color: #fde047; font-weight: 800; }
+    .seat-name { font-size: 10px; font-weight: 700; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .seat-status { font-size: 9px; color: #e2e8f0; }
 
     .panel {
-      background: #1d1730;
-      border: 1px solid #382b5e;
+      background: #16241f;
+      border: 1px solid #2b473d;
       border-radius: 14px;
       padding: 12px;
       margin-bottom: 12px;
     }
-    .row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
-    input, select {
-      flex: 1;
-      min-width: 110px;
-      background: #120e1f;
-      color: #fff;
-      border: 1px solid #4c3b7a;
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 12px;
-    }
+    .panel h3 { margin: 0 0 8px; font-size: 14px; color: #fde047; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     button {
-      background: linear-gradient(135deg, #7e22ce, #4f46e5);
-      color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 9px 12px;
+      padding: 8px 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 12px;
     }
-    .btn-gold { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }
-    .btn-red { background: #991b1b; }
-    .btn-green { background: #15803d; }
+    .btn-gold { background: linear-gradient(90deg, #facc15, #f59e0b); color: #111827; }
+    .btn-purple { background: #1d5c43; color: #fef08a; border: 1px solid #eab308; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-dark { background: #233830; color: #fef9c3; border: 1px solid #4b7565; }
 
-    .gifts-scroll {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      max-height: 210px;
-      overflow-y: auto;
-      background: #120e1f;
-      border: 1px solid #382b5e;
-      border-radius: 12px;
-      padding: 6px;
-      margin: 8px 0;
-    }
-    .g-btn {
-      background: #231b3b;
-      border: 1px solid #3f3169;
-      border-radius: 10px;
-      padding: 7px 4px;
+    input, select {
+      width: 100%;
+      background: #0f1915;
       color: #fff;
-      text-align: center;
-      font-size: 11px;
-      cursor: pointer;
+      border: 1px solid #3c6355;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-top: 6px;
     }
-    .g-btn.sel { border-color: #facc15; background: #4c1d95; }
 
     .chat-box {
-      background: #120e1f;
-      border: 1px solid #382b5e;
+      background: rgba(10, 16, 14, 0.85);
+      border: 1px solid #38594c;
       border-radius: 12px;
-      height: 170px;
-      overflow-y: auto;
       padding: 10px;
-      margin-bottom: 8px;
-    }
-    .chat-msg {
-      background: #241c3d;
-      border-radius: 9px;
-      padding: 7px 10px;
-      margin-bottom: 7px;
+      max-height: 165px;
+      overflow-y: auto;
       font-size: 12px;
-      word-break: break-word;
+    }
+    .chat-msg { margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      margin-left: 4px;
+      background: #1f4f3c;
+      color: #fef08a;
+      border: 1px solid rgba(250, 204, 21, 0.4);
     }
 
-    .wallet-banner {
-      background: linear-gradient(135deg, #f59e0b, #b45309);
-      color: #fff;
-      border-radius: 14px;
-      padding: 14px;
-      font-weight: 800;
-      font-size: 15px;
-      margin-bottom: 10px;
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-box { background: #101b17; border: 1px solid #35574a; border-radius: 10px; padding: 8px; font-size: 12px; }
+    .stat-box strong { display: block; font-size: 14px; color: #fde047; margin-top: 3px; }
+
+    .list-item {
+      background: #101b17;
+      border: 1px solid #2e4b40;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      background: #241c3d;
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
-      margin-bottom: 10px;
-      font-size: 12px;
-    }
-    .stats-grid strong { display: block; font-size: 14px; color: #fde047; }
-
-    .notice-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid #2e234d;
-      font-size: 12px;
       gap: 8px;
     }
-    .notice-item:last-child { border-bottom: none; }
 
-    .tub-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.78);
-      z-index: 95;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .tub-overlay.open { display: flex; }
-    .tub-box {
-      background: linear-gradient(160deg, #451a03, #1e1b4b);
-      border: 2px solid #facc15;
-      border-radius: 20px;
-      padding: 18px;
-      width: 100%;
-      max-width: 330px;
-      text-align: center;
-    }
-
-    .bottom-bar {
+    .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: linear-gradient(90deg, #2e1065, #451a03, #2e1065);
-      border-top: 1px solid #facc15;
+      background: #12211b;
+      border-top: 1px solid #eab308;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      z-index: 40;
+      padding: 6px 4px;
+      z-index: 50;
     }
-    .b-tab {
+    .nav-btn {
       background: transparent;
-      border-radius: 0;
-      padding: 12px 4px;
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 700;
+      color: #a7f3d0;
+      padding: 6px 2px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
     }
-    .b-tab.active {
-      background: rgba(250, 204, 21, 0.22);
-      color: #fde047;
+    .nav-btn.active { color: #fde047; font-weight: 800; }
+
+    #appBanScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #19090d;
+      color: #fecaca;
+      z-index: 999;
+      padding: 24px;
+      text-align: center;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div id="headerTitle" class="brand">✨ Hopi Star</div>
-    <div class="row" style="gap:6px;">
-      <span id="topCoins" class="pill-gold">🪙 مفتوح ∞</span>
-      <span id="connStatus" class="pill-live">متصل</span>
-    </div>
+
+  <div id="appBanScreen">
+    <h2>تم حظر الحساب / الجهاز من التطبيق</h2>
+    <p id="banReasonText">تم تطبيق حظر كامل على هذا الحساب أو الجهاز.</p>
+    <button class="btn-gold" onclick="liftAppBan()">فك حظر التطبيق (للتجربة المحلية)</button>
   </div>
 
-  <div id="topTicker" class="marquee-box">🏆 شريط الفائزين والهدايا: مرحباً بك في الغرفة الصوتية • جاك بوت • كيلو بترا • سلوت • صيد السمك</div>
-
-  <div id="tubModal" class="tub-overlay" onclick="closeTub()">
-    <div class="tub-box" onclick="event.stopPropagation()">
-      <div style="font-size:44px;">🪙🪣💰</div>
-      <div id="tubWinName" style="font-size:16px; font-weight:800; color:#fde047; margin:6px 0;"></div>
-      <div id="tubWinPrize" style="font-size:13px; margin-bottom:12px;"></div>
-      <button class="btn-gold" onclick="closeTub()">استلام الجائزة</button>
+  <header class="top-bar">
+    <div class="brand">
+      <img src="icon.png" alt="Hopi Star" onerror="this.style.display='none'" />
+      <span>Hopi Star</span>
     </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <span class="pill-gold" id="topCoins">1,000 كوينز</span>
+      <span class="pill-live" id="topRolePill">مالك الغرفة</span>
+    </div>
+  </header>
+
+  <div class="marquee-box" id="marqueeBanner">
+    أهلاً بكم في Hopi Star — اضغط على أي غرفة للدخول مباشرة (كل 10 كوينز = 1 XP)
   </div>
 
-  <!-- 1. حفلات (الغرفة الصوتية + الهدايا المحظوظ + الألعاب) -->
-  <section id="pageParties" class="page active">
-    <div class="hero-cards">
-      <div class="hero-card gold" onclick="openGameModal('جاك بوت')">🎰<strong>جاك بوت</strong></div>
-      <div class="hero-card pink" onclick="openGameModal('كيلو بترا')">🏺<strong>كيلو بترا</strong></div>
-      <div class="hero-card" onclick="openGameModal('صيد السمك')">🐟<strong>صيد السمك</strong></div>
-    </div>
-
-    <div class="room-banner-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:13px; color:#fde047;">🎙️ غرفة الحفلات والصوت المباشر</strong>
-        <span id="micBadge" style="font-size:11px; color:#86efac;">المايك: مفعل</span>
-      </div>
-
-      <div id="seatsBox" class="seats"></div>
-
-      <div class="row">
-        <button id="muteBtn" onclick="toggleMic()">كتم / فتح المايك</button>
-        <button onclick="leaveSeat()">نزول من المقعد</button>
-        <button class="btn-gold" onclick="openGameModal('سلوت')">🎡 سلوت</button>
+  <!-- تبويب الغرف (خارج الغرفة وقائمة الغرف + داخل الغرفة عند الضغط) -->
+  <section id="page-room" class="page active">
+    <div id="roomsListView">
+      <div class="panel">
+        <h3>الغرف الساخنة والوكالات — اضغط على الغرفة للدخول</h3>
+        <div class="rooms-grid" id="roomsListContainer"></div>
       </div>
     </div>
 
-    <div class="panel">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:13px;">🍀 هدايا المحظوظ (60 هدية من 10 كوينز)</strong>
-        <button class="btn-gold" style="padding:6px 10px; font-size:11px;" onclick="toggleGiftList()">إظهار / إخفاء</button>
-      </div>
-      <div id="giftsBox" class="gifts-scroll"></div>
-      <div class="row">
-        <select id="giftToSelect"></select>
-        <button class="btn-gold" onclick="sendLuckyGift()">إرسال هدية</button>
-      </div>
-    </div>
-
-    <div id="gameBox" class="panel" style="display:none; border-color:#facc15;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <strong id="activeGameTitle" style="color:#fde047;">لعبة جاك بوت</strong>
-        <button class="btn-red" style="padding:5px 9px; font-size:11px;" onclick="closeGameModal()">إغلاق</button>
-      </div>
-      <div class="row" style="margin-bottom:8px;">
-        <select id="betSel">
-          <option value="50">رهان 50</option>
-          <option value="100" selected>رهان 100</option>
-          <option value="500">رهان 500</option>
-          <option value="1000">رهان 1000</option>
-        </select>
-        <select id="slotPick">
-          <option value="1">خيار 1</option>
-          <option value="2">خيار 2</option>
-          <option value="3">خيار 3</option>
-        </select>
-        <button class="btn-gold" onclick="playGame()">العب الآن</button>
-      </div>
-      <div id="gameResultText" style="font-size:12px; color:#fef08a;">الربح يفتح طشت النقود ويحدّث المايكات وشريط الفائزين.</div>
-    </div>
-
-    <div class="panel">
-      <strong style="display:block; margin-bottom:6px; font-size:13px;">💬 دردشة الغرفة</strong>
-      <div id="chatBox" class="chat-box">
-        <div class="chat-msg">أهلاً بك في الغرفة الصوتية. اضغط على أي مقعد للجلوس أو أرسل هدية أو العب.</div>
-      </div>
-      <form class="row" onsubmit="sendChatMsg(event)">
-        <input id="chatInp" placeholder="اكتب رسالة..." required />
-        <button type="submit">إرسال</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- 2. اكتشاف (قائمة الغرف + الإدارة + الحظر + الشحن) -->
-  <section id="pageDiscover" class="page">
-    <div class="hero-cards">
-      <div class="hero-card gold" onclick="switchAdminRoom('الروم الإداري الرئيسي')">👑<strong>الروم الإداري</strong></div>
-      <div class="hero-card pink" onclick="switchAdminRoom('روم الهدايا والفعاليات')">🎁<strong>الفعاليات</strong></div>
-      <div class="hero-card" onclick="switchAdminRoom('روم الحظر والأمن')">🛡️<strong>الحظر والأمن</strong></div>
-    </div>
-
-    <div class="panel">
-      <strong style="display:block; margin-bottom:8px;">🏛️ رومات الإدارة ويديات الإدارة</strong>
-      <div id="activeAdminRoomBanner" style="font-size:12px; color:#fde047; margin-bottom:8px;">الروم النشط: الروم الإداري الرئيسي</div>
-      <div class="row" style="margin-bottom:8px;">
-        <input id="adminNameInp" placeholder="اسم المشرف..." />
-        <input id="adminCodeInp" placeholder="يد الإدارة (مثال ID-900)..." />
-        <button class="btn-green" onclick="addAdminHand()">منح يد إدارة</button>
-      </div>
-      <div id="adminHandsBox"></div>
-    </div>
-
-    <div class="panel">
-      <strong style="display:block; margin-bottom:8px;">💰 شحن كوينزات لحساب / آيدي</strong>
-      <div class="row">
-        <input id="chargeUserInp" placeholder="اسم الحساب أو الآيدي..." />
-        <input id="chargeAmtInp" type="number" min="1" placeholder="الكمية..." />
-        <button class="btn-gold" onclick="chargeAccount()">شحن</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <strong style="display:block; margin-bottom:8px;">🚫 تحكم صاحب البرنامج بحظر الجميع</strong>
-      <div class="row">
-        <button class="btn-red" onclick="banEveryone()">حظر الجميع</button>
-        <button class="btn-green" onclick="unbanEveryone()">فك الحظر عن الجميع</button>
-      </div>
-      <div id="bannedUsersBox" style="margin-top:8px; font-size:12px; color:#fca5a5;"></div>
-    </div>
-  </section>
-
-  <!-- 3. رسالة (الإشعارات وسجل الفائزين والهدايا) -->
-  <section id="pageMessages" class="page">
-    <div class="panel">
-      <strong style="display:block; margin-bottom:8px;">🔔 سجل الفائزين والهدايا والإشعارات</strong>
-      <div id="logsBox">
-        <div class="notice-item"><span>إعلان النظام: مرحباً بك في Hopi Star.</span><span class="pill-gold">رسمي</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. أنا (المحفظة، لفل 100 وثروة 100 للمالك، وتبديل الحسابات) -->
-  <section id="pageMe" class="page">
-    <div class="panel">
-      <div class="row" style="justify-content:space-between; margin-bottom:8px;">
+    <div id="insideRoomView" class="inside-room-view">
+      <div class="inside-top">
         <div>
-          <div id="meNameTxt" style="font-size:16px; font-weight:800; color:#fde047;">جمال</div>
-          <div id="meIdTxt" style="font-size:11px; color:#cbd5e1;">UID: OWNER-100</div>
+          <div class="inside-room-name" id="activeRoomTitle">درعا</div>
+          <div class="inside-room-id" id="activeRoomMeta">ID: 40122 • الحالة: مفتوحة</div>
         </div>
-        <span id="meRoleBadge" class="pill-gold">صاحب البرنامج • L100</span>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn-dark" onclick="toggleRoomLock()" id="btnRoomLock">قفل الغرفة</button>
+          <button class="btn-red" onclick="exitRoomToList()">خروج</button>
+        </div>
       </div>
 
-      <div class="stats-grid">
-        <div><strong id="meLvlTxt">100</strong>لفل</div>
-        <div><strong id="meWealthTxt">100</strong>ثروة</div>
-        <div><strong id="meSeatsCount">0</strong>مقعد</div>
-        <div><strong id="meGiftsCount">0</strong>هدية</div>
+      <div class="seat-count-bar">
+        <span style="font-size:11px; color:#fef9c3;">المقاعد:</span>
+        <button class="seat-count-btn" data-seats="6" onclick="setSeatCount(6)">6</button>
+        <button class="seat-count-btn" data-seats="8" onclick="setSeatCount(8)">8</button>
+        <button class="seat-count-btn active" data-seats="10" onclick="setSeatCount(10)">10</button>
+        <button class="seat-count-btn" data-seats="12" onclick="setSeatCount(12)">12</button>
+        <button class="seat-count-btn" data-seats="20" onclick="setSeatCount(20)">20</button>
       </div>
 
-      <div class="wallet-banner">
-        <span>💼 محفظة الكوينزات</span>
-        <span id="meWalletCoins">مفتوح ∞</span>
-      </div>
-    </div>
+      <div class="seats" id="seatsGrid"></div>
 
-    <div class="panel">
-      <strong style="display:block; margin-bottom:8px;">🔄 إنشاء أو تبديل حساب (الحساب الجديد يبدأ برصيد 0)</strong>
-      <div class="row">
-        <input id="newAccInp" placeholder="اكتب اسم الحساب الجديد..." />
-        <button onclick="switchUser()">تبديل / حفظ</button>
+      <div class="panel" style="margin-top:10px;">
+        <h3>التحكم بالمقعد المحدد (<span id="selectedSeatLabel">مقعد 1</span>)</h3>
+        <div class="btn-row">
+          <button class="btn-green" onclick="sitOnSelectedSeat()">جلوس</button>
+          <button class="btn-dark" onclick="leaveSelectedSeat()">نزول</button>
+          <button class="btn-red" onclick="toggleLockSelectedSeat()">قفل / فتح</button>
+          <button class="btn-purple" onclick="toggleMuteSelectedSeat()">كتم / فك الكتم</button>
+          <button class="btn-red" onclick="kickSeatUser()">طرد</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>هدايا وصندوق الحظ داخل الغرفة</h3>
+        <div class="btn-row">
+          <button class="btn-purple" onclick="sendGift('وردة ذهبية', 10)">هدية 10 (+1 XP)</button>
+          <button class="btn-purple" onclick="sendGift('تاج الملك', 100)">هدية 100 (+10 XP)</button>
+          <button class="btn-gold" onclick="openLuckyBox()">صندوق الحظ (20)</button>
+        </div>
+        <div id="giftLog" style="margin-top:8px; font-size:12px; color:#fde68a;"></div>
+      </div>
+
+      <div class="panel">
+        <h3>دردشة الغرفة</h3>
+        <div class="chat-box" id="chatBox"></div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="chatInput" placeholder="اكتب رسالة داخل الغرفة..." style="margin-top:0;" />
+          <button class="btn-gold" onclick="sendChatMessage()">إرسال</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <nav class="bottom-bar">
-    <button id="bt-parties" class="b-tab active" onclick="goTab('parties')">🎉 حفلات</button>
-    <button id="bt-discover" class="b-tab" onclick="goTab('discover')">🧭 اكتشاف</button>
-    <button id="bt-messages" class="b-tab" onclick="goTab('messages')">💬 رسالة</button>
-    <button id="bt-me" class="b-tab" onclick="goTab('me')">👤 أنا</button>
+  <!-- تبويب الشحن والهدايا -->
+  <section id="page-shop" class="page">
+    <div class="panel">
+      <h3>شحن الكوينز</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin:0 0 8px;">
+        اختر باقة شحن لتجربة الرصيد والهدايا والصندوق واللفل (كل 10 كوينز منصرفة = 1 XP).
+      </p>
+      <div class="btn-row">
+        <button class="btn-gold" onclick="addCoins(500)">+500 كوينز</button>
+        <button class="btn-gold" onclick="addCoins(2000)">+2,000 كوينز</button>
+        <button class="btn-gold" onclick="addCoins(10000)">+10,000 كوينز</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- تبويب الإدارة والآيدي -->
+  <section id="page-admin" class="page">
+    <div class="panel">
+      <h3>قواعد الآيدي واللفل</h3>
+      <div style="font-size:12px; line-height:1.7; color:#fef9c3;">
+        • المالك: <strong>ID 10000</strong> بلفل ثابت <strong>100</strong>.<br/>
+        • المشرفون والسوبر أدمن: ضمن النطاق <strong>10000–10019</strong>.<br/>
+        • وكلاء الشحن: النطاق <strong>6000+</strong>.<br/>
+        • المستخدم العادي الجديد: <strong>500000+</strong> ويبدأ بثروة <strong>0</strong>، سحر <strong>0</strong>، لفل <strong>1</strong>.<br/>
+        • قاعدة الخبرة: كل <strong>10 كوينز</strong> منصرفة = <strong>1 XP</strong>.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>تعيين / إزالة مشرف أو سوبر أدمن</h3>
+      <input type="text" id="staffNameInput" placeholder="اسم المستخدم" />
+      <input type="number" id="staffIdInput" placeholder="الآيدي (مثال: 10005 ضمن 10000-10019)" />
+      <select id="staffRoleSelect">
+        <option value="مشرف">مشرف</option>
+        <option value="سوبر أدمن">سوبر أدمن</option>
+      </select>
+      <div class="btn-row">
+        <button class="btn-green" onclick="assignStaff()">تعيين صلاحية</button>
+        <button class="btn-red" onclick="removeStaff()">إزالة صلاحية</button>
+      </div>
+      <div id="staffList"></div>
+    </div>
+
+    <div class="panel">
+      <h3>حظر من الغرفة أو حظر من التطبيق</h3>
+      <input type="text" id="banTargetInput" placeholder="اسم أو آيدي المستهدف" />
+      <input type="text" id="banReasonInput" placeholder="سبب الحظر (اختياري)" />
+      <div class="btn-row">
+        <button class="btn-dark" onclick="banFromRoom()">حظر من الغرفة</button>
+        <button class="btn-red" onclick="banFromApp()">حظر من التطبيق</button>
+      </div>
+      <div id="roomBanList"></div>
+    </div>
+  </section>
+
+  <!-- تبويب الحساب والجهاز -->
+  <section id="page-profile" class="page">
+    <div class="panel">
+      <h3>بيانات الحساب والآيدي</h3>
+      <div class="stats-grid">
+        <div class="stat-box">الاسم <strong id="profName">أبو يحيى</strong></div>
+        <div class="stat-box">الآيدي (ID) <strong id="profId">10000</strong></div>
+        <div class="stat-box">الرتبة <strong id="profRole">مالك الغرفة</strong></div>
+        <div class="stat-box">اللفل <strong id="profLevel">100</strong></div>
+        <div class="stat-box">نقاط الخبرة (XP) <strong id="profXp">0</strong></div>
+        <div class="stat-box">الثروة / السحر <strong id="profWealthMagic">0 / 0</strong></div>
+      </div>
+
+      <input type="text" id="editNameInput" placeholder="تعديل الاسم" />
+      <select id="presetAccountSelect" onchange="applyPresetAccount()">
+        <option value="owner">حساب المالك — ID 10000 (لفل 100)</option>
+        <option value="admin">مشرف — ID 10002 (نطاق 10000-10019)</option>
+        <option value="charger">وكيل شحن — ID 6001 (نطاق 6000+)</option>
+        <option value="user">مستخدم جديد — ID 500001 (لفل 1، ثروة 0، سحر 0)</option>
+      </select>
+      <div class="btn-row">
+        <button class="btn-gold" onclick="saveProfileName()">حفظ الاسم</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>معلومات الجهاز</h3>
+      <div id="deviceInfoBox" style="font-size:12px; line-height:1.7; color:#cbd5e1;"></div>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="room" onclick="switchPage('room')">🏠<span>الغرفة</span></button>
+    <button class="nav-btn" data-page="shop" onclick="switchPage('shop')">💎<span>الشحن</span></button>
+    <button class="nav-btn" data-page="admin" onclick="switchPage('admin')">🛡️<span>الإدارة</span></button>
+    <button class="nav-btn" data-page="profile" onclick="switchPage('profile')">👤<span>حسابي</span></button>
   </nav>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const OWNER = "جمال";
-    const UNLIM = 999999999;
-    const sb = window.supabase
-      ? window.supabase.createClient("https://xlzjqwpmpupxcwpjkhzn.supabase.co", "sb_publishable_SxXnu4xX0haVfoAHWIgeig_ZHNPzwOf")
-      : null;
+    const STORAGE_KEY = "hopi_star_rooms_v2";
 
-    let currentUser = localStorage.getItem("hs_user") || OWNER;
-    let currentUid = localStorage.getItem("hs_uid_" + currentUser) || (currentUser === OWNER ? "OWNER-100" : "UID-" + Math.floor(10000 + Math.random() * 89999));
-    localStorage.setItem("hs_uid_" + currentUser, currentUid);
+    const roomsCatalog = [
+      { id: 40122, title: "درعا", tag: "AGENCY", online: 41, seats: 10 },
+      { id: 16044, title: "أمسية شعرية وطربية", tag: "HOT", online: 31, seats: 8 },
+      { id: 78200, title: "وكالة SHAMS", tag: "VIP", online: 24, seats: 12 },
+      { id: 88002, title: "سهرة حوران وصوت hopi", tag: "LIVE", online: 38, seats: 20 }
+    ];
 
-    const prices60 = [10,15,20,25,30,35,40,45,50,55,60,66,70,77,80,88,90,99,110,125,150,175,200,222,250,300,333,400,450,500,600,700,777,850,950,1000,1200,1500,1800,2000,2200,2500,2800,3000,3500,4000,4200,4500,4800,5000,5400,5800,6000,6300,6600,6900,7000,7200,7400,7500];
-    const icons60 = ["🌹","👑","🕌","🐎","🪄","🍀","💎","🏆","🎯","🔥","🌟","🦋","🦅","🦁","🐉","⚔️","🛡️","🏺","🎐","🏵️","🌺","🌷","🌻","🌼","🎀","🎁","🎈","🎇","🎆","🌈","☀️","🌙","⭐","💫","⚡","🪙","💰","💵","💴","💶","💷","💳","💍","📿","🛎️","🔔","📯","🎺","🎻","🎸","🥁","🦚","🦢","🦩","🕊️","🏰","⛲","🎡","🎢","🏅"];
-    const names60 = ["وردة","تاج","جامع","حصان","صولجان","برسيم","جوهرة","كأس","هدف","شعلة","نجمة","فراشة","صقر","أسد","تنين","سيف","درع","جرة","ناقوس","زهرة","جوري","توليب","شمس","أقحوان","شريط","صندوق","بالون","شرارة","ألعاب","قوس","ضياء","قمر","نجم","شهاب","صاعقة","عملة","كيس","ورقة","كنز","بريق","ياقوتة","زمردة","خاتم","مسبحة","جرس","رنين","بوق","نفير","كمان","قيثارة","طبول","طاووس","بجعة","فلامنجو","حمامة","قصر","نافورة","عجلة","أفعوانية","أسطورة"];
-    const gifts60 = prices60.map((cost, idx) => ({ id: "g" + idx, name: names60[idx] + " #" + (idx + 1), icon: icons60[idx], cost }));
+    const defaultState = {
+      activeRoomId: null,
+      seatCount: 10,
+      selectedSeat: 1,
+      roomLocked: false,
+      appBanned: false,
+      appBanReason: "",
+      user: {
+        name: "أبو يحيى",
+        id: 10000,
+        role: "مالك الغرفة",
+        coins: 1000,
+        spentCoins: 0,
+        wealth: 0,
+        magic: 0,
+        level: 100
+      },
+      seats: {},
+      staff: [{ name: "أبو يحيى", id: 10000, role: "مالك الغرفة" }],
+      roomBans: [],
+      messages: [
+        { sender: "النظام", role: "تنبيه", text: "مرحباً بكم في Hopi Star. اضغط على أي مقعد للتحكم به." }
+      ]
+    };
 
-    let selectedGiftId = gifts60[0].id
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return Object.assign(structuredClone(defaultState), JSON.parse(raw));
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function computeLevelFromCoinsSpent(user) {
+      if (Number(user.id) === 10000 || user.role === "مالك الغرفة") {
+        user.level = 100;
+        return;
+      }
+      const xp = Math.floor(Number(user.spentCoins || 0) / 10);
+      user.level = Math.max(1, 1 + xp);
+    }
+
+    function getXp() {
+      return Math.floor(Number(state.user.spentCoins || 0) / 10);
+    }
+
+    function switchPage(pageName) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      document.getElementById("page-" + pageName).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.page === pageName);
+      });
+      renderAll();
+    }
+
+    function enterRoom(roomId) {
+      const room = roomsCatalog.find(r => r.id === roomId);
+      if (!room) return;
+      state.activeRoomId = room.id;
+      state.seatCount = room.seats;
+      state.selectedSeat = 1;
+      addChat("النظام", "دخول", `${state.user.name} دخل غرفة (${room.title} • ID: ${room.id})`);
+      saveState();
+      renderAll();
+    }
+
+    function exitRoomToList() {
+      state.activeRoomId = null;
+      saveState();
+      renderAll();
+    }
+
+    function setSeatCount(count) {
+      state.seatCount = count;
+      if (state.selectedSeat > count) state.selectedSeat = 1;
+      saveState();
+      renderAll();
+    }
+
+    function selectSeat(num) {
+      state.selectedSeat = num;
+      renderAll();
+    }
+
+    function ensureSeat(num) {
+      const key = `${state.activeRoomId || "default"}_${num}`;
+      if (!state.seats[key]) {
+        state.seats[key] = { occupant: null, locked: false, muted: false };
+      }
+      return state.seats[key];
+    }
+
+    function sitOnSelectedSeat() {
+      const seat = ensureSeat(state.selectedSeat);
+      if (seat.locked) {
+        alert("هذا المقعد مقفل.");
+        return;
+      }
+      for (let i = 1; i <= state.seatCount; i++) {
+        const s = ensureSeat(i);
+        if (s.occupant && s.occupant.id === state.user.id) {
+          s.occupant = null;
+        }
+      }
+      seat.occupant = { name: state.user.name, id: state.user.id, role: state.user.role };
+      addChat("النظام", "مقعد", `${state.user.name} جلس على المقعد ${state.selectedSeat}`);
+      saveState();
+      renderAll();
+    }
+
+    function leaveSelectedSeat() {
+      const seat = ensureSeat(state.selectedSeat);
+      if (seat.occupant) {
+        addChat("النظام", "مقعد", `نزل ${seat.occupant.name} من المقعد ${state.selectedSeat}`);
+        seat.occupant = null;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function toggleLockSelectedSeat() {
+      const seat = ensureSeat(state.selectedSeat);
+      seat.locked = !seat.locked;
+      saveState();
+      renderAll();
+    }
+
+    function toggleMuteSelectedSeat() {
+      const seat = ensureSeat(state.selectedSeat);
+      seat.muted = !seat.muted;
+      saveState();
+      renderAll();
+    }
+
+    function kickSeatUser() {
+      const seat = ensureSeat(state.selectedSeat);
+      if (!seat.occupant) return;
+      addChat("الإدارة", "طرد", `تم إنزال ${seat.occupant.name} من المقعد ${state.selectedSeat}`);
+      seat.occupant = null;
+      saveState();
+      renderAll();
+    }
+
+    function toggleRoomLock() {
+      state.roomLocked = !state.roomLocked;
+      addChat("الغرفة", "إعدادات", state.roomLocked ? "تم قفل الغرفة" : "تم فتح الغرفة");
+      saveState();
+      renderAll();
+    }
+
+    function addCoins(amount) {
+      state.user.coins = Number(state.user.coins || 0) + amount;
+      addChat("الشحن", "رصيد", `تمت إضافة ${amount} كوينز إلى رصيد ${state.user.name}`);
+      saveState();
+      renderAll();
+    }
+
+    function spendCoins(amount) {
+      const cost = Number(amount);
+      if (Number(state.user.coins || 0) < cost) {
+        alert("رصيد الكوينز غير كافٍ.");
+        return false;
+      }
+      state.user.coins -= cost;
+      state.user.spentCoins = Number(state.user.spentCoins || 0) + cost;
+      state.user.wealth = Number(state.user.wealth || 0) + cost;
+      computeLevelFromCoinsSpent(state.user);
+      return true;
+    }
+
+    function sendGift(giftName, cost) {
+      if (!spendCoins(cost)) return;
+      const xpGain = Math.floor(cost / 10);
+      addChat("هدايا", "هدية", `${state.user.name} أرسل (${giftName}) بقيمة ${cost} كوينز (+${xpGain} XP)`);
+      document.getElementById("giftLog").textContent = `آخر هدية: ${giftName} (${cost} كوينز) • XP الحالي: ${getXp()}`;
+      saveState();
+      renderAll();
+    }
+
+    function openLuckyBox() {
+      const cost = 20;
+      if (!spendCoins(cost)) return;
+      const prizes = [
+        { label: "50 كوينز", bonusCoins: 50 },
+        { label: "تاج الحظ", bonusCoins: 0 },
+        { label: "100 كوينز", bonusCoins: 100 },
+        { label: "شرارة صوتية", bonusCoins: 0 }
+      ];
+      const prize = prizes[Math.floor(Math.random() * prizes.length)];
+      if (prize.bonusCoins > 0) state.user.coins += prize.bonusCoins;
+      addChat("صندوق الحظ", "حظ", `${state.user.name} فتح صندوق الحظ وربح: ${prize.label}`);
+      document.getElementById("giftLog").textContent = `نتيجة صندوق الحظ: ${prize.label}`;
+      saveState();
+      renderAll();
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      addChat(state.user.name, state.user.role, text);
+      input.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function addChat(sender, role, text) {
+      state.messages.push({ sender, role, text });
+      if (state.messages.length > 40) state.messages.shift();
+    }
+
+    function assignStaff() {
+      const name = document.getElementById("staffNameInput").value.trim() || "مشرف جديد";
+      const id = Number(document.getElementById("staffIdInput").value);
+      const role = document.getElementById("staffRoleSelect").value;
+      if (Number.isNaN(id) || id < 10000 || id > 10019) {
+        alert("آيدي المشرف أو السوبر أدمن يجب أن يكون ضمن النطاق 10000–10019.");
+        return;
+      }
+      state.staff = state.staff.filter(s => s.id !== id);
+      state.staff.push({ name, id, role });
+      document.getElementById("staffNameInput").value = "";
+      document.getElementById("staffIdInput").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function removeStaff() {
+      const id = Number(document.getElementById("staffIdInput").value);
+      if (id === 10000) {
+        alert("لا يمكن إزالة صلاحية المالك 10000.");
+        return;
+      }
+      state.staff = state.staff.filter(s => s.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function banFromRoom() {
+      const target = document.getElementById("banTargetInput").value.trim();
+      const reason = document.getElementById("banReasonInput").value.trim() || "مخالفة قوانين الغرفة";
+      if (!target) return;
+      state.roomBans.push({ target, reason });
+      addChat("الإدارة", "حظر غرفة", `تم حظر (${target}) من الغرفة — السبب: ${reason}`);
+      document.getElementById("banTargetInput").value = "";
+      document.getElementById("banReasonInput").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function unbanFromRoom(index) {
+      state.roomBans.splice(index, 1);
+      saveState();
+      renderAll();
+    }
+
+    function banFromApp() {
+      const target = document.getElementById("banTargetInput").value.trim() || state.user.name;
+      const reason = document.getElementById("banReasonInput").value.trim() || `حظر من التطبيق (${target})`;
+      state.appBanned = true;
+      state.appBanReason = reason;
+      saveState();
+      renderAll();
+    }
+
+    function liftAppBan() {
+      state.appBanned = false;
+      state.appBanReason = "";
+      saveState();
+      renderAll();
+    }
+
+    function applyPresetAccount() {
+      const val = document.getElementById("presetAccountSelect").value;
+      if (val === "owner") {
+        state.user.id = 10000;
+        state.user.role = "مالك الغرفة";
+        state.user.level = 100;
+      } else if (val === "admin") {
+        state.user.id = 10002;
+        state.user.role = "سوبر أدمن";
+        state.user.spentCoins = 0;
+        state.user.wealth = 0;
+        state.user.magic = 0;
+        state.user.level = 1;
+      } else if (val === "charger") {
+        state.user.id = 6001;
+        state.user.role = "وكيل شحن";
+        state.user.spentCoins = 0;
+        state.user.wealth = 0;
+        state.user.magic = 0;
+        state.user.level = 1;
+      } else {
+        state.user.id = 500001;
+        state.user.role = "مستخدم";
+        state.user.spentCoins = 0;
+        state.user.wealth = 0;
+        state.user.magic = 0;
+        state.user.level = 1;
+      }
+      computeLevelFromCoinsSpent(state.user);
+      saveState();
+      renderAll();
+    }
+
+    function saveProfileName() {
+      const name = document.getElementById("editNameInput").value.trim();
+      if (!name) return;
+      state.user.name = name;
+      document.getElementById("editNameInput").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function renderRoomsList() {
+      const container = document.getElementById("roomsListContainer");
+      container.innerHTML = roomsCatalog.map(room => `
+        <div class="room-card" onclick="enterRoom(${room.id})">
+          <div>
+            <span class="room-badge">${room.tag}</span>
+            <div class="room-title">${room.title}</div>
+            <div class="room-meta">ID: ${room.id} • متواجدون: ${room.online} • ${room.seats} مقاعد</div>
+          </div>
+          <div class="room-enter-btn">دخول الغرفة</div>
+        </div>
+      `).join("");
+    }
+
+    function renderSeats() {
+      const grid = document.getElementById("seatsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= state.seatCount; i++) {
+        const seat = ensureSeat(i);
+        const div = document.createElement("div");
+        div.className = "seat" +
+          (seat.occupant ? " taken" : "") +
+          (seat.locked ? " locked" : "") +
+          (seat.muted ? " muted" : "");
+        if (state.selectedSeat === i) {
+          div.style.outline = "2px solid #facc15";
+        }
+        const statusText = seat.locked ? "مقفل" : seat.muted ? "مكتوم" : seat.occupant ? "متصل" : "فارغ";
+        div.innerHTML = `
+          <span class="seat-num">${i}</span>
+          <span class="seat-name">${seat.occupant ? seat.occupant.name : "متاح"}</span>
+          <span class="seat-status">${statusText}</span>
+        `;
+        div.onclick = () => selectSeat(i);
+        grid.appendChild(div);
+      }
+      document.getElementById("selectedSeatLabel").textContent = `مقعد ${state.selectedSeat}`;
+    }
+
+    function renderChat() {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = state.messages.map(m => `
+        <div class="chat-msg">
+          <span class="badge">${m.role}</span>
+          <strong>${m.sender}:</strong> ${m.text}
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAdminLists() {
+      document.getElementById("staffList").innerHTML = state.staff.map(s => `
+        <div class="list-item">
+          <span><strong>${s.name}</strong> (ID: ${s.id})</span>
+          <span class="badge">${s.role}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("roomBanList").innerHTML = state.roomBans.length === 0
+        ? `<div style="font-size:12px; color:#94a3b8; margin-top:6px;">لا يوجد محظورون من الغرفة حالياً.</div>`
+        : state.roomBans.map((b, idx) => `
+          <div class="list-item">
+            <span><strong>${b.target}</strong> — ${b.reason}</span>
+            <button class="btn-dark" onclick="unbanFromRoom(${idx})">فك</button>
+          </div>
+        `).join("");
+    }
+
+    function renderProfileAndDevice() {
+      computeLevelFromCoinsSpent(state.user);
+      document.getElementById("topCoins").textContent = `${Number(state.user.coins || 0).toLocaleString()} كوينز`;
+      document.getElementById("topRolePill").textContent = state.user.role;
+
+      const activeRoom = roomsCatalog.find(r => r.id === state.activeRoomId);
+      document.getElementById("roomsListView").style.display = activeRoom ? "none" : "block";
+      document.getElementById("insideRoomView").classList.toggle("active", Boolean(activeRoom));
+
+      if (activeRoom) {
+        document.getElementById("activeRoomTitle").textContent = activeRoom.title;
+        document.getElementById("activeRoomMeta").textContent =
+          `ID: ${activeRoom.id} • ${state.roomLocked ? "مقفلة" : "مفتوحة"} • المقاعد: ${state.seatCount}`;
+        document.getElementById("btnRoomLock").textContent = state.roomLocked ? "فتح الغرفة" : "قفل الغرفة";
+      }
+
+      document.querySelectorAll(".seat-count-btn").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.seats) === state.seatCount);
+      });
+
+      document.getElementById("profName").textContent = state.user.name;
+      document.getElementById("profId").textContent = state.user.id;
+      document.getElementById("profRole").textContent = state.user.role;
+      document.getElementById("profLevel").textContent = state.user.level;
+      document.getElementById("profXp").textContent = getXp();
+      document.getElementById("profWealthMagic").textContent = `${state.user.wealth || 0} / ${state.user.magic || 0}`;
+
+      document.getElementById("deviceInfoBox").innerHTML = `
+        • المنصة: ${navigator.platform || "غير معروف"}<br/>
+        • اللغة: ${navigator.language || "ar"}<br/>
+        • أبعاد الشاشة: ${window.screen.width} × ${window.screen.height}<br/>
+        • المتصفح / البيئة: ${navigator.userAgent}
+      `;
+    }
+
+    function renderAll() {
+      document.getElementById("appBanScreen").style.display = state.appBanned ? "flex" : "none";
+      document.getElementById("banReasonText").textContent = state.appBanReason || "تم تطبيق حظر كامل على هذا الحساب أو الجهاز.";
+      renderRoomsList();
+      renderSeats();
+      renderChat();
+      renderAdminLists();
+      renderProfileAndDevice();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
