@@ -24,15 +24,26 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
+      - name: Setup Android SDK and accept licenses
         uses: android-actions/setup-android@v3
+        with:
+          cmdline-tools-version: '11.0'
+          build-tools-version: '34.0.0'
+          platforms: 'android-34'
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+
+      - name: Accept all Android SDK licenses
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --sdk_root="${ANDROID_HOME}" --licenses || true
 
       - name: Prepare web app and Capacitor
         run: |
+          rm -rf www
           mkdir -p www
-          cp -r * www/ 2>/dev/null || true
+          cp index.html www/index.html
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "Hopi Star" "com.hopi.star" --web-dir=www
           npx cap add android
           npx cap copy android
