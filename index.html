@@ -3,166 +3,430 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Hopi Star - غرف الصوت والوكالات والسياسة</title>
+  <title>غرفة دردشة صوتية - طراز زافا لايف</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg-sky: linear-gradient(180deg, #5b8fd6 0%, #9bc0ec 38%, #dce9f8 72%, #eef4fc 100%);
-      --card: rgba(255, 255, 255, 0.96);
-      --card-dark: #141923;
-      --gold: #f4b41a;
-      --gold-2: #ffd966;
-      --blue: #2563eb;
-      --purple: #7c3aed;
-      --green: #16a34a;
-      --red: #dc2626;
-      --text: #162033;
-      --muted: #64748b;
-      --border: rgba(37, 99, 235, 0.16);
+      --bg-dark: #120822;
+      --bg-card: rgba(34, 18, 61, 0.75);
+      --gold: #ffd700;
+      --gold-grad: linear-gradient(135deg, #fceabb 0%, #f8b500 50%, #fceabb 100%);
+      --purple-grad: linear-gradient(180deg, #240b4c 0%, #110524 60%, #090214 100%);
+      --accent: #ff2e93;
+      --text-main: #ffffff;
+      --text-muted: #b8a8d8;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      margin: 0;
-      padding: 0 0 84px 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg-sky);
-      color: var(--text);
+      background: #07020f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       min-height: 100vh;
+      color: var(--text-main);
     }
 
-    .screen { display: none; max-width: 740px; margin: 0 auto; padding: 10px 12px; }
-    .screen.active { display: block; }
-
-    .top-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 6px 12px;
-      color: #fff;
-      flex-wrap: wrap;
-    }
-
-    .top-tabs { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 15px; flex-wrap: wrap; }
-    .top-tab { cursor: pointer; opacity: 0.85; }
-    .top-tab.active { opacity: 1; font-size: 17px; border-bottom: 2px solid var(--gold-2); padding-bottom: 2px; }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 18px rgba(24, 54, 104, 0.08);
-    }
-
-    .card-title {
-      font-size: 14px;
-      font-weight: 800;
-      margin: 0 0 8px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
-      color: #fff;
-      background: #334155;
-    }
-
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-gold { background: linear-gradient(180deg, #ffd452, #f0a500); color: #1a1200; }
-    .btn-purple { background: linear-gradient(135deg, #8b5cf6, #6d28d9); }
-    .btn-green { background: var(--green); }
-    .btn-red { background: var(--red); }
-    .btn-blue { background: var(--blue); }
-
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    .input {
+    /* إطار الهاتف */
+    .app-container {
       width: 100%;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #0f172a;
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 13px;
-      margin-bottom: 8px;
-    }
-
-    .muted { font-size: 12px; color: var(--muted); }
-
-    .support-banner {
-      border-radius: 14px;
-      padding: 12px;
-      background: linear-gradient(90deg, #102a63, #1d4ed8, #0ea5e9);
-      color: #fff;
-      border: 2px solid var(--gold-2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .two-banners {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .mini-banner {
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-weight: 800;
-      font-size: 13px;
-      color: #1e293b;
-      background: linear-gradient(135deg, #fff7d6, #fde68a);
-      border: 1.5px solid var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-
-    .rooms-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .room-tile {
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--card-dark);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      cursor: pointer;
-    }
-
-    .room-tile-head {
-      padding: 14px 10px;
-      min-height: 104px;
-      background: linear-gradient(145deg, #1e293b, #0f172a);
+      max-width: 430px;
+      height: 100vh;
+      max-height: 880px;
+      background: var(--purple-grad);
+      position: relative;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(157, 78, 221, 0.3);
     }
 
-    .room-tile-foot {
-      padding: 8px 10px;
-      background: rgba(15, 23, 42, 0.95);
+    /* خلفية زخرفية خفيفة */
+    .app-container::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(255, 215, 0, 0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* الشريط العلوي */
+    .room-header {
+      padding: 14px 14px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .room-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px 12px 5px 6px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 215, 0, 0.25);
+    }
+
+    .room-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: url('https://unsplash.com') center/cover;
+    }
+
+    .room-details h1 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .room-details span {
+      font-size: 11px;
+      color: var(--gold);
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .online-pill {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 5px 10px;
+      border-radius: 20px;
       font-size: 12px;
-      
+      font-weight: 700;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* شريط الترتيب والكاريزما */
+    .sub-header {
+      padding: 0 14px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .trophy-badge {
+      background: linear-gradient(90deg, rgba(255,215,0,0.25), rgba(255,140,0,0.1));
+      border: 1px solid rgba(255, 215, 0, 0.4);
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .coins-display {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #ffd700;
+      font-weight: 700;
+    }
+
+    /* شبكة المايكات */
+    .mics-section {
+      padding: 8px 12px;
+      z-index: 5;
+    }
+
+    .host-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .mics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px 8px;
+    }
+
+    .mic-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .mic-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px dashed rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: 0.25s;
+    }
+
+    .mic-slot.host .mic-circle {
+      width: 72px;
+      height: 72px;
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.45);
+    }
+
+    .mic-slot.occupied .mic-circle {
+      border-style: solid;
+      border-color: #a855f7;
+    }
+
+    .mic-slot.speaking .mic-circle::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      animation: pulseRing 1.4s infinite ease-out;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1.25); opacity: 0; }
+    }
+
+    .mic-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .mic-icon-empty {
+      font-size: 20px;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .mic-number {
+      position: absolute;
+      bottom: -3px;
+      background: #2b1254;
+      border: 1px solid rgba(255,255,255,0.2);
+      font-size: 10px;
+      padding: 0 6px;
+      border-radius: 10px;
+      color: #ddd;
+    }
+
+    .mic-slot.host .mic-number {
+      background: var(--gold-grad);
+      color: #1a0b2e;
+      font-weight: 900;
+      border: none;
+    }
+
+    .mic-name {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      max-width: 74px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+
+    .mic-slot.occupied .mic-name {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* إشعار دخول VIP متحرك */
+    .vip-banner {
+      margin: 6px 14px;
+      background: linear-gradient(90deg, rgba(255,215,0,0.9), rgba(255,115,0,0.85));
+      color: #19082b;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(255, 180, 0, 0.35);
+      animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* منطقة الدردشة */
+    .chat-box {
+      flex: 1;
+      padding: 10px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 100%);
+    }
+
+    .chat-box::-webkit-scrollbar {
+      width: 0;
+    }
+
+    .msg-system {
+      background: rgba(255, 255, 255, 0.08);
+      border-right: 3px solid var(--gold);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #e2d4f8;
+      line-height: 1.5;
+    }
+
+    .msg-item {
+      background: rgba(15, 6, 30, 0.55);
+      padding: 7px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      align-self: flex-start;
+      max-width: 88%;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge-lvl {
+      background: linear-gradient(135deg, #ff2e93, #ff7b00);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 8px;
+      margin-left: 5px;
+    }
+
+    .badge-vip {
+      background: var(--gold-grad);
+      color: #1c0b33;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 8px;
+      margin-left: 5px;
+    }
+
+    .msg-user {
+      color: #ffd700;
+      font-weight: 700;
+      margin-left: 5px;
+    }
+
+    .msg-gift {
+      background: linear-gradient(90deg, rgba(255, 46, 147, 0.3), rgba(138, 43, 226, 0.3));
+      border: 1px solid rgba(255, 46, 147, 0.5);
+    }
+
+    /* الشريط السفلي للتحكم */
+    .bottom-bar {
+      padding: 10px 12px 16px;
+      background: rgba(12, 4, 24, 0.9);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .chat-input-wrap {
+      flex: 1;
+      display: flex;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 25px;
+      padding: 4px 12px;
+      align-items: center;
+    }
+
+    .chat-input-wrap input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 13px;
+      padding: 6px 0;
+    }
+
+    .chat-input-wrap input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .send-btn {
+      background: transparent;
+      border: none;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding-right: 8px;
+    }
+
+    .action-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gift-trigger {
+      background: linear-gradient(135deg, #ff2e93, #ff8c00);
+      box-shadow: 0 0 15px rgba(255, 46, 147, 0.5);
+      animation: bounceGift 2s infinite;
+    }
+
+    @keyframes bounceGift {
+      0%, 100% { transform: scale(1); }
